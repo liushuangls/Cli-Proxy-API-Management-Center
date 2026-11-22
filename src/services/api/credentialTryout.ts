@@ -58,10 +58,10 @@ function connection(signal: AbortSignal) {
   };
 }
 
-export async function getTryoutModels(authIndex: string, signal: AbortSignal) {
+export async function getTryoutModels(authIndex: string, signal: AbortSignal, authId?: string) {
   const { client, check } = connection(signal);
   const raw = await client.get<unknown>('/credentials/try/models', {
-    params: { auth_index: authIndex },
+    params: { auth_index: authIndex, ...(authId && { auth_id: authId }) },
     signal,
   });
   check();
@@ -73,13 +73,15 @@ export async function sendCredentialTryout(
   model: string,
   conversationId: string,
   messages: TryoutMessage[],
-  signal: AbortSignal
+  signal: AbortSignal,
+  authId?: string
 ) {
   const { client, check } = connection(signal);
   const raw = await client.post<unknown>(
     '/credentials/try',
     {
       auth_index: authIndex,
+      ...(authId && { auth_id: authId }),
       model,
       conversation_id: conversationId,
       messages,

@@ -2016,6 +2016,11 @@
     "version": "Yönetim Arayüzü Sürümü"
   },
   "providersPage": {
+    "activity": {
+      "credential": "Kimlik bilgisi",
+      "tryHint": "Sohbet seçilen sağlayıcı kimlik bilgisini kullanır ve sağlayıcının kullanımına eklenir. Kimlik bilgisini değiştirmek yeni bir sohbet başlatır.",
+      "unavailable": "Kimlik bilgisi tanımlayıcısı bulunamadı. Sağlayıcı yapılandırmasını yenileyin."
+    },
     "behavior": {
       "title": "Sağlayıcıya Özel Davranış",
       "alphaSearch": "Alpha Search Etkinleştir",
@@ -2487,6 +2492,7 @@
     "expired": "Bağlama Oturumunun Süresi Doldu. Lütfen Yeniden Başla."
   },
   "auth_usage": {
+    "ambiguous_history": "Bazı eski kayıtlar aynı tanımlayıcıyı paylaştığından ayrı ayrı hesaplanamaz.",
     "title": "Kullanım istatistikleri",
     "open": "{{name}} kullanımını görüntüle",
     "range": "Zaman aralığı",

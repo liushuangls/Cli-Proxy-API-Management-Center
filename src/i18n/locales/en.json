@@ -2016,6 +2016,11 @@
     "version": "Management UI Version"
   },
   "providersPage": {
+    "activity": {
+      "credential": "Credential",
+      "tryHint": "This chat uses the selected provider credential and counts toward its usage. Switching credentials starts a new chat.",
+      "unavailable": "The credential identity is unavailable. Refresh the provider configuration."
+    },
     "behavior": {
       "title": "Provider-specific behavior",
       "alphaSearch": "Enable Alpha Search",
@@ -2487,6 +2492,7 @@
     "expired": "The binding session expired. Please start over."
   },
   "auth_usage": {
+    "ambiguous_history": "Older records for these credentials share the same identity and cannot be separated.",
     "title": "Usage statistics",
     "open": "View usage for {{name}}",
     "range": "Time range",

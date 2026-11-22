@@ -21,7 +21,10 @@ export interface ProviderPanelControls {
   onSelectedModelsChange: (next: Set<string>) => void;
 }
 
+import type { OpenProviderAction } from './ProviderActivity';
+
 interface ProviderResourcePanelProps {
+  onActivity: OpenProviderAction;
   group: ProviderGroup;
   filter: string;
   onFilterChange: (value: string) => void;
@@ -38,6 +41,7 @@ interface ProviderResourcePanelProps {
 }
 
 export function ProviderResourcePanel({
+  onActivity,
   group,
   filter,
   onFilterChange,
@@ -209,6 +213,7 @@ export function ProviderResourcePanel({
         </div>
       ) : (
         <ProviderResourceTable
+          onActivity={onActivity}
           resources={filteredResources}
           selectedId={selectedId}
           disableMutations={disableMutations}

@@ -2038,6 +2038,11 @@
     "version": "管理中心版本"
   },
   "providersPage": {
+    "activity": {
+      "credential": "試用憑證",
+      "tryHint": "對話固定使用所選供應商憑證，並計入該供應商用量。切換憑證會開始新對話。",
+      "unavailable": "無法識別供應商憑證，請重新整理供應商設定。"
+    },
     "behavior": {
       "title": "提供商專屬行為",
       "alphaSearch": "啟用 Alpha Search",
@@ -2509,6 +2514,7 @@
     "expired": "綁定工作階段已過期，請重新開始。"
   },
   "auth_usage": {
+    "ambiguous_history": "這些憑證的部分歷史記錄使用同一識別碼，無法分開統計。",
     "title": "用量統計",
     "open": "查看 {{name}} 的用量統計",
     "range": "統計時間範圍",

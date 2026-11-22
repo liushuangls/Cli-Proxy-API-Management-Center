@@ -131,7 +131,10 @@ const stats = (value: unknown): UsageStats => {
   return result;
 };
 
-export function normalizeCredentialUsage(value: unknown): CredentialUsage {
+export function normalizeCredentialUsage(
+  value: unknown,
+  providerIds?: readonly string[]
+): CredentialUsage {
   const raw = record(value);
   if (!Array.isArray(raw.models) || !Array.isArray(raw.events)) invalid();
   const models = (raw.models as unknown[]).map((value) => {
@@ -156,8 +159,15 @@ export function normalizeCredentialUsage(value: unknown): CredentialUsage {
       tokens: tokens(event.tokens),
     };
   });
+  if (
+    providerIds &&
+    (!Array.isArray(raw.auth_ids) ||
+      raw.auth_ids.length !== providerIds.length ||
+      !raw.auth_ids.every((id, i) => id === providerIds[i]))
+  )
+    invalid();
   const result: CredentialUsage = {
-    authIndex: text(raw.auth_index),
+    authIndex: providerIds && raw.auth_index === undefined ? '' : text(raw.auth_index),
     from: timestamp(raw.from),
     to: timestamp(raw.to),
     availableSince: timestamp(raw.available_since),
@@ -174,25 +184,24 @@ export function normalizeCredentialUsage(value: unknown): CredentialUsage {
 }
 
 export async function getCredentialUsage(
-  authIndex: string,
+  scope: string | readonly string[],
   query: UsageQuery,
   signal: AbortSignal
 ): Promise<CredentialUsage> {
   const revision = apiClient.getConnectionRevision();
   const client = apiClient.captureConnection();
-  const raw = await client.get<unknown>('/observability/usage/credentials', {
-    signal,
-    params: {
-      auth_index: authIndex,
-      page: query.page,
-      page_size: 25,
-      ...(query.from && query.to ? { from: query.from, to: query.to } : { range: query.range }),
-    },
+  const params = new URLSearchParams({
+    page: String(query.page),
+    page_size: '25',
+    ...(query.from && query.to ? { from: query.from, to: query.to } : { range: query.range }),
   });
+  if (typeof scope === 'string') params.set('auth_index', scope);
+  else for (const id of scope) params.append('auth_id', id);
+  const raw = await client.get<unknown>('/observability/usage/credentials', { signal, params });
   if (revision !== apiClient.getConnectionRevision()) {
     throw new DOMException('The management connection changed.', 'AbortError');
   }
-  const result = normalizeCredentialUsage(raw);
-  if (result.authIndex !== authIndex) invalid();
+  const result = normalizeCredentialUsage(raw, typeof scope === 'string' ? undefined : scope);
+  if (typeof scope === 'string' && result.authIndex !== scope) invalid();
   return result;
 }

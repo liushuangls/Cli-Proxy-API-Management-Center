@@ -206,6 +206,14 @@
   min-width: 0;
 }
 
+.activityActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
 .toggleWrap {
   display: inline-flex;
   align-items: center;

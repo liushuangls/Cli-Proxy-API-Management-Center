@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Sheet } from '@/components/ui/Sheet';
 import { Select } from '@/components/ui/Select';
@@ -21,7 +21,7 @@ type Props = { file: AuthFileItem | null; open: boolean; onClose: () => void };
 
 export function AuthFileTryoutSheet({ file, open, onClose }: Props) {
   return file ? (
-    <TryoutChat
+    <CredentialTryoutChat
       key={String(file.authIndex)}
       authIndex={String(file.authIndex)}
       label={deriveAuthFileIdentity(file).primary}
@@ -32,13 +32,17 @@ export function AuthFileTryoutSheet({ file, open, onClose }: Props) {
 }
 
 // Keep conversation state above Sheet: its closed portal unmounts its children.
-function TryoutChat({
+export function CredentialTryoutChat({
   authIndex,
   label,
+  authId,
+  credentialPicker,
   open,
   onClose,
 }: {
   authIndex: string;
+  authId?: string;
+  credentialPicker?: ReactNode;
   label: string;
   open: boolean;
   onClose: () => void;
@@ -69,7 +73,7 @@ function TryoutChat({
   }, [open]);
   useEffect(() => {
     const controller = new AbortController();
-    void getTryoutModels(authIndex, controller.signal).then(
+    void getTryoutModels(authIndex, controller.signal, authId).then(
       (value) => {
         if (!controller.signal.aborted) setModels(value);
       },
@@ -79,7 +83,7 @@ function TryoutChat({
       }
     );
     return () => controller.abort();
-  }, [authIndex]);
+  }, [authIndex, authId]);
   useEffect(() => {
     if (transcript.current) transcript.current.scrollTop = transcript.current.scrollHeight;
   }, [messages, sending, open]);
@@ -112,7 +116,8 @@ function TryoutChat({
         model,
         conversationId,
         next,
-        controller.signal
+        controller.signal,
+        authId
       );
       if (!current()) return;
       setMessages([
@@ -146,6 +151,7 @@ function TryoutChat({
       description={label}
     >
       <div className={styles.chat}>
+        {credentialPicker}
         <div className={styles.toolbar}>
           <div className={styles.modelField}>
             <span>{t('auth_tryout.model')}</span>
@@ -175,7 +181,9 @@ function TryoutChat({
             {t('auth_tryout.new_chat')}
           </Button>
         </div>
-        <p className={styles.hint}>{t('auth_tryout.hint')}</p>
+        <p className={styles.hint}>
+          {t(authId ? 'providersPage.activity.tryHint' : 'auth_tryout.hint')}
+        </p>
         {modelError && (
           <p className={styles.error} role="alert">
             {t('auth_tryout.models_failed')}: {modelError}

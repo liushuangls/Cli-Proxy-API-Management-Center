@@ -33,6 +33,13 @@ import {
 import type { ProviderBrand, ProviderResource, ProviderSortBy, SortDir } from './types';
 import styles from './ProvidersWorkbenchPage.module.scss';
 
+import { apiClient } from '@/services/api/client';
+import {
+  ProviderActivitySheet,
+  type ProviderAction,
+  type OpenProviderAction,
+} from './components/ProviderActivity';
+
 type SheetMode = 'detail' | 'create' | 'edit';
 
 interface SheetState {
@@ -114,6 +121,21 @@ export function ProvidersWorkbenchPage({ fixedBrand }: ProvidersWorkbenchPagePro
     mode: 'detail',
     resource: null,
   });
+  const [activity, setActivity] = useState<{
+    id: string;
+    brand: ProviderBrand;
+    revision: number;
+    action: ProviderAction;
+    open: boolean;
+  } | null>(null);
+  const openActivity: OpenProviderAction = (resource, action) =>
+    setActivity({
+      id: resource.id,
+      brand: resource.brand,
+      revision: apiClient.getConnectionRevision(),
+      action,
+      open: true,
+    });
   const sheetRef = useRef<ProviderSheetHandle>(null);
 
   const connected = connectionStatus === 'connected';
@@ -173,6 +195,12 @@ export function ProvidersWorkbenchPage({ fixedBrand }: ProvidersWorkbenchPagePro
   const providerSortDir = activeFilterState.sortDir;
   const activeGroup = groups.find((g) => g.id === activeBrand) ?? groups[0] ?? null;
 
+  const activityResource =
+    connected &&
+    activity?.revision === apiClient.getConnectionRevision() &&
+    activeGroup?.id === activity.brand
+      ? activeGroup.resources.find((resource) => resource.id === activity.id)
+      : undefined;
   const updateActiveFilterState = useCallback(
     (patch: Partial<ProviderFilterState>) => {
       persistUiState((prev) => {
@@ -451,6 +479,7 @@ export function ProvidersWorkbenchPage({ fixedBrand }: ProvidersWorkbenchPagePro
           <div className={styles.quickStartStack}>
             <SponsorCampaignCard />
             <SponsorQuickStartPanel
+              onActivity={openActivity}
               resource={quickStartResource}
               workbench={workbench}
               mutationDisabled={disableMutations}
@@ -458,6 +487,7 @@ export function ProvidersWorkbenchPage({ fixedBrand }: ProvidersWorkbenchPagePro
           </div>
         ) : (
           <ProviderResourcePanel
+            onActivity={openActivity}
             group={activeGroup}
             filter={filter}
             onFilterChange={(value) => updateActiveFilterState({ filter: value })}
@@ -475,6 +505,15 @@ export function ProvidersWorkbenchPage({ fixedBrand }: ProvidersWorkbenchPagePro
         )}
       </div>
 
+      {activity && activityResource && (
+        <ProviderActivitySheet
+          key={JSON.stringify([activity.revision, activityResource.id])}
+          resource={activityResource}
+          action={activity.action}
+          open={activity.open}
+          onClose={() => setActivity((current) => current && { ...current, open: false })}
+        />
+      )}
       {!fixedBrand ? (
         <ProviderSheet
           ref={sheetRef}

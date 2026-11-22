@@ -38,23 +38,39 @@ const tokenColumns: Array<keyof UsageTokens> = [
 ];
 
 export function AuthFileUsageSheet({ file, onClose }: Props) {
-  const { t } = useTranslation();
   return (
-    <Sheet
-      open={file !== null}
+    <CredentialUsageSheet
+      label={file ? deriveAuthFileIdentity(file).primary : ''}
+      scope={file ? String(file.authIndex ?? '') : null}
       onClose={onClose}
-      size="xl"
-      title={t('auth_usage.title')}
-      description={file ? deriveAuthFileIdentity(file).primary : ''}
-    >
-      {file && (
-        <UsageContent key={String(file.authIndex)} authIndex={String(file.authIndex ?? '')} />
-      )}
-    </Sheet>
+    />
   );
 }
 
-function UsageContent({ authIndex }: { authIndex: string }) {
+type Scope = string | readonly string[];
+export function CredentialUsageSheet({
+  label,
+  scope,
+  onClose,
+}: {
+  label: string;
+  scope: Scope | null;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <Sheet
+      open={scope !== null}
+      onClose={onClose}
+      size="xl"
+      title={t('auth_usage.title')}
+      description={label}
+    >
+      {scope !== null && <UsageContent key={JSON.stringify(scope)} scope={scope} />}
+    </Sheet>
+  );
+}
+function UsageContent({ scope }: { scope: Scope }) {
   const { t, i18n } = useTranslation();
   const [query, setQuery] = useState<UsageQuery>({ range: '24h', page: 1 });
   const [outcome, setOutcome] = useState<Outcome | null>(null);
@@ -64,7 +80,7 @@ function UsageContent({ authIndex }: { authIndex: string }) {
     const revision = apiClient.getConnectionRevision();
     const isCurrent = () =>
       !controller.signal.aborted && revision === apiClient.getConnectionRevision();
-    void getCredentialUsage(authIndex, query, controller.signal).then(
+    void getCredentialUsage(scope, query, controller.signal).then(
       (data) => {
         if (isCurrent()) setOutcome({ query, data });
       },
@@ -79,7 +95,7 @@ function UsageContent({ authIndex }: { authIndex: string }) {
       }
     );
     return () => controller.abort();
-  }, [authIndex, query, t]);
+  }, [scope, query, t]);
 
   const current = outcome?.query === query ? outcome : null;
   const data = current?.data;
@@ -112,10 +128,15 @@ function UsageContent({ authIndex }: { authIndex: string }) {
     [
       'usage_history_unavailable',
       'usage_history_incomplete',
+      'ambiguous_history',
       'credential_not_found',
       'unsupported',
     ].includes(current.code)
-      ? t(`auth_usage.${current.code}`)
+      ? t(
+          typeof scope !== 'string' && current.code === 'credential_not_found'
+            ? 'providersPage.activity.unavailable'
+            : `auth_usage.${current.code}`
+        )
       : current?.error;
 
   return (
@@ -245,8 +266,8 @@ function UsageContent({ authIndex }: { authIndex: string }) {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {data.events.map((event) => (
-                    <TableRow key={event.executionId}>
+                  {data.events.map((event, index) => (
+                    <TableRow key={`${index}:${event.executionId}`}>
                       <TableCell>
                         <time dateTime={event.timestamp}>{date(event.timestamp)}</time>
                       </TableCell>

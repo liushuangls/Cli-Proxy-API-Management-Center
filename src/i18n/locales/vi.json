@@ -1972,6 +1972,11 @@
     "version": "Phiên bản giao diện quản lý"
   },
   "providersPage": {
+    "activity": {
+      "credential": "Thông tin xác thực",
+      "tryHint": "Cuộc trò chuyện dùng thông tin xác thực đã chọn và được tính vào mức sử dụng của nhà cung cấp. Đổi thông tin xác thực sẽ bắt đầu cuộc trò chuyện mới.",
+      "unavailable": "Không tìm thấy định danh xác thực. Hãy tải lại cấu hình nhà cung cấp."
+    },
     "header": {
       "title": "AI Provider",
       "activeResources": "{{active}}/{{total}} tài nguyên đang hoạt động",
@@ -2493,6 +2498,7 @@
     "expired": "Phiên liên kết đã hết hạn. Hãy bắt đầu lại."
   },
   "auth_usage": {
+    "ambiguous_history": "Một số bản ghi cũ có cùng định danh và không thể tách riêng.",
     "title": "Thống kê sử dụng",
     "open": "Xem sử dụng của {{name}}",
     "range": "Khoảng thời gian",

@@ -32,7 +32,10 @@ import { isMultiProtocolSponsorBrand } from '../sponsorDefinitions';
 import styles from './ProviderResourceTable.module.scss';
 import statusBarStyles from './providerStatusBar.module.scss';
 
+import { ProviderActivityButtons, type OpenProviderAction } from './ProviderActivity';
+
 interface ProviderResourceTableProps {
+  onActivity: OpenProviderAction;
   resources: ProviderResource[];
   selectedId?: string | null;
   disableMutations?: boolean;
@@ -79,6 +82,7 @@ const resolveTotalStats = (
 };
 
 export function ProviderResourceTable({
+  onActivity,
   resources,
   selectedId,
   disableMutations,
@@ -269,6 +273,13 @@ export function ProviderResourceTable({
                   .filter(Boolean)
                   .join(' ')}
               >
+                <div className={styles.activityActions}>
+                  <ProviderActivityButtons
+                    resource={resource}
+                    disabled={disableMutations}
+                    onOpen={onActivity}
+                  />
+                </div>
                 <div className={styles.actions}>
                   {onToggleDisabled ? (
                     <span className={styles.toggleWrap} onClick={(e) => e.stopPropagation()}>

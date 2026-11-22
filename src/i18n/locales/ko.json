@@ -2016,6 +2016,11 @@
     "version": "관리 UI 버전"
   },
   "providersPage": {
+    "activity": {
+      "credential": "인증 정보",
+      "tryHint": "선택한 공급자 인증 정보로 대화하며 공급자 사용량에 포함됩니다. 인증 정보를 바꾸면 새 대화가 시작됩니다.",
+      "unavailable": "공급자 인증 식별자를 찾을 수 없습니다. 공급자 설정을 새로 고치세요."
+    },
     "behavior": {
       "title": "공급자 전용 동작",
       "alphaSearch": "Alpha Search 활성화",
@@ -2487,6 +2492,7 @@
     "expired": "바인딩 세션이 만료되었습니다. 다시 시작하세요."
   },
   "auth_usage": {
+    "ambiguous_history": "일부 이전 기록은 같은 식별자를 사용해 별도로 집계할 수 없습니다.",
     "title": "사용량 통계",
     "open": "{{name}} 사용량 보기",
     "range": "조회 기간",

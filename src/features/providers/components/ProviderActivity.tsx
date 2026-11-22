@@ -1,0 +1,113 @@
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/Button';
+import { Select } from '@/components/ui/Select';
+import { CredentialTryoutChat } from '@/features/authFiles/components/AuthFileTryoutSheet';
+import { CredentialUsageSheet } from '@/features/authFiles/components/AuthFileUsageSheet';
+import { getProviderCredentials } from '../providerCredentials';
+import type { ProviderResource } from '../types';
+
+export type ProviderAction = 'tryout' | 'usage';
+export type OpenProviderAction = (resource: ProviderResource, action: ProviderAction) => void;
+
+export function ProviderActivityButtons({
+  resource,
+  disabled,
+  onOpen,
+}: {
+  resource: ProviderResource;
+  disabled?: boolean;
+  onOpen: OpenProviderAction;
+}) {
+  const { t } = useTranslation();
+  const credentials = getProviderCredentials(resource);
+  const label = resource.name || resource.identifier;
+  const complete = credentials.length > 0 && credentials.every((c) => c.id && c.index);
+  const canTry = credentials.some((c) => c.id && c.index && !c.disabled);
+  return (
+    <>
+      <Button
+        size="sm"
+        variant="secondary"
+        disabled={disabled || !canTry}
+        aria-label={t('auth_tryout.open', { name: label })}
+        title={t(
+          canTry
+            ? 'auth_tryout.title'
+            : resource.disabled
+              ? 'auth_tryout.disabled'
+              : 'providersPage.activity.unavailable'
+        )}
+        onClick={() => onOpen(resource, 'tryout')}
+      >
+        {t('auth_tryout.title')}
+      </Button>
+      <Button
+        size="sm"
+        variant="secondary"
+        disabled={disabled || !complete}
+        aria-label={t('auth_usage.open', { name: label })}
+        title={t(complete ? 'auth_usage.title' : 'providersPage.activity.unavailable')}
+        onClick={() => onOpen(resource, 'usage')}
+      >
+        {t('auth_usage.title')}
+      </Button>
+    </>
+  );
+}
+
+export function ProviderActivitySheet({
+  resource,
+  action,
+  open,
+  onClose,
+}: {
+  resource: ProviderResource;
+  action: ProviderAction;
+  open: boolean;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const credentials = useMemo(() => getProviderCredentials(resource), [resource]);
+  const ids = useMemo(
+    () => Array.from(new Set(credentials.flatMap((c) => (c.id ? [c.id] : [])))).sort(),
+    [credentials]
+  );
+  const [picked, setPicked] = useState('');
+  const label = resource.name || resource.identifier;
+  if (action === 'usage') {
+    return (
+      <CredentialUsageSheet
+        scope={open && credentials.every((c) => c.id && c.index) && ids.length ? ids : null}
+        label={label}
+        onClose={onClose}
+      />
+    );
+  }
+  const options = credentials.filter((c) => c.id && c.index && !c.disabled);
+  const target = options.find((c) => c.id === picked) ?? options[0];
+  if (!target?.id || !target.index) return null;
+  const credentialPicker =
+    options.length > 1 ? (
+      <label>
+        {t('providersPage.activity.credential')}
+        <Select
+          ariaLabel={t('providersPage.activity.credential')}
+          value={target.id}
+          options={options.map((c) => ({ value: c.id!, label: c.label }))}
+          onChange={setPicked}
+        />
+      </label>
+    ) : undefined;
+  return (
+    <CredentialTryoutChat
+      key={target.id}
+      authIndex={target.index}
+      authId={target.id}
+      label={label}
+      credentialPicker={credentialPicker}
+      open={open}
+      onClose={onClose}
+    />
+  );
+}

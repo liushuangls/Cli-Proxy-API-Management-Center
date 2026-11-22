@@ -58,6 +58,7 @@ export interface ApiKeyEntry {
   proxyUrl?: string;
   weight?: number;
   authIndex?: string;
+  authId?: string;
 }
 
 export interface CloakConfig {
@@ -80,6 +81,7 @@ export interface GeminiKeyConfig extends ProviderRuntimePolicy {
   excludedModels?: string[];
   disableCooling?: boolean;
   authIndex?: string;
+  authId?: string;
 }
 
 export interface ProviderKeyConfig extends ProviderRuntimePolicy, ProviderBehaviorOptions {
@@ -98,6 +100,7 @@ export interface ProviderKeyConfig extends ProviderRuntimePolicy, ProviderBehavi
   cloak?: CloakConfig;
   fingerprintProfile?: string;
   authIndex?: string;
+  authId?: string;
 }
 
 export interface OpenAIProviderConfig extends ProviderRuntimePolicy, ProviderBehaviorOptions {
@@ -112,6 +115,7 @@ export interface OpenAIProviderConfig extends ProviderRuntimePolicy, ProviderBeh
   priority?: number;
   disableCooling?: boolean;
   authIndex?: string;
+  authId?: string;
   /** Original index in the backend openai-compatibility array. */
   sourceIndex?: number;
   [key: string]: unknown;

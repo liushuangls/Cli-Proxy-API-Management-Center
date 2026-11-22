@@ -2010,6 +2010,11 @@
     "version": "管理中心版本"
   },
   "providersPage": {
+    "activity": {
+      "credential": "试用凭据",
+      "tryHint": "对话固定使用所选供应商凭据，并计入该供应商用量。切换凭据会开始新对话。",
+      "unavailable": "无法识别供应商凭据，请刷新供应商配置。"
+    },
     "behavior": {
       "title": "提供商专属行为",
       "alphaSearch": "启用 Alpha Search",
@@ -2481,6 +2486,7 @@
     "expired": "绑定会话已过期，请重新开始。"
   },
   "auth_usage": {
+    "ambiguous_history": "这些凭据的部分历史记录使用同一标识，无法单独统计。",
     "title": "用量统计",
     "open": "查看 {{name}} 的用量统计",
     "range": "统计时间范围",

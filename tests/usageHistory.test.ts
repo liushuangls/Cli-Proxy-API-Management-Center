@@ -154,10 +154,10 @@ test('pagination pins the server time window and retains credential scope', asyn
     { range: '24h', page: 2, from: fixture().from, to: fixture().to },
     new AbortController().signal
   );
-  expect(params).toEqual({
+  expect(Object.fromEntries(params as URLSearchParams)).toEqual({
     auth_index: 'auth-a',
-    page: 2,
-    page_size: 25,
+    page: '2',
+    page_size: '25',
     from: fixture().from,
     to: fixture().to,
   });
@@ -181,4 +181,19 @@ test('late responses cannot cross a connection change, including ABA switches', 
   apiClient.setConfig({ apiBase: 'https://server-a.invalid', managementKey: 'fixture-a' });
   resolve(fixture());
   await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+});
+
+test('provider history requests and verifies the complete credential group', async () => {
+  const captured = originalCapture.call(apiClient);
+  let reported = ['a', 'b'];
+  captured.get = (async (_url, config) => {
+    expect((config?.params as URLSearchParams).getAll('auth_id')).toEqual(['a', 'b']);
+    return { ...fixture(), auth_index: undefined, auth_ids: reported };
+  }) as typeof captured.get;
+  apiClient.captureConnection = () => captured;
+  const read = () =>
+    getCredentialUsage(['a', 'b'], { range: '7d', page: 1 }, new AbortController().signal);
+  expect((await read()).totals.requests).toBe(2);
+  reported = ['a'];
+  await expect(read()).rejects.toThrow();
 });

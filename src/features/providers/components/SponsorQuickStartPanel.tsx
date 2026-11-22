@@ -12,13 +12,17 @@ import { SponsorProviderForm } from '../sheets/forms/SponsorProviderForm';
 import formStyles from '../sheets/forms/sharedForm.module.scss';
 import styles from './SponsorQuickStartPanel.module.scss';
 
+import { ProviderActivityButtons, type OpenProviderAction } from './ProviderActivity';
+
 interface SponsorQuickStartPanelProps {
+  onActivity: OpenProviderAction;
   resource: ProviderResource | null;
   workbench: UseProviderWorkbenchResult;
   mutationDisabled?: boolean;
 }
 
 export function SponsorQuickStartPanel({
+  onActivity,
   resource,
   workbench,
   mutationDisabled = false,
@@ -136,6 +140,15 @@ export function SponsorQuickStartPanel({
         </div>
       </div>
 
+      {resource && (
+        <div className={styles.footer}>
+          <ProviderActivityButtons
+            resource={resource}
+            disabled={mutationDisabled}
+            onOpen={onActivity}
+          />
+        </div>
+      )}
       <SponsorProviderForm
         key={`${mode}:${resource?.id ?? 'new'}:${formVersion}`}
         resource={resource}

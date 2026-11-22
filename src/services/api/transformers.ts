@@ -102,11 +102,11 @@ const normalizeApiKeyEntry = (entry: unknown): ApiKeyEntry | null => {
   const record = isRecord(entry) ? entry : null;
   const apiKey = record?.['api-key'] ?? (typeof entry === 'string' ? entry : '');
   const trimmed = String(apiKey || '').trim();
-  if (!trimmed) return null;
+  if (!trimmed && !record?.auth_id) return null;
 
   const proxyUrl = record?.['proxy-url'];
   const weight = readCredentialWeight(record?.weight);
-  const authIndex = normalizeAuthIndex(record?.['auth-index']);
+  const authIndex = normalizeAuthIndex(record?.auth_index ?? record?.['auth-index']);
 
   const result: ApiKeyEntry = {
     apiKey: trimmed,
@@ -114,6 +114,7 @@ const normalizeApiKeyEntry = (entry: unknown): ApiKeyEntry | null => {
   };
   if (weight !== undefined) result.weight = weight;
   if (authIndex) result.authIndex = authIndex;
+  if (typeof record?.auth_id === 'string') result.authId = record.auth_id;
   return result;
 };
 
@@ -144,7 +145,7 @@ const normalizeProviderKeyConfig = (item: unknown): ProviderKeyConfig | null => 
   const record = isRecord(item) ? item : null;
   const apiKey = record?.['api-key'] ?? (typeof item === 'string' ? item : '');
   const trimmed = String(apiKey || '').trim();
-  if (!trimmed) return null;
+  if (!trimmed && !record?.auth_id) return null;
 
   const config: ProviderKeyConfig = { apiKey: trimmed, ...normalizeRuntimePolicy(record) };
   for (const [key, wire] of [
@@ -180,8 +181,9 @@ const normalizeProviderKeyConfig = (item: unknown): ProviderKeyConfig | null => 
   if (models.length) config.models = models;
   const excludedModels = normalizeExcludedModels(record?.['excluded-models']);
   if (excludedModels.length) config.excludedModels = excludedModels;
-  const authIndex = normalizeAuthIndex(record?.['auth-index']);
+  const authIndex = normalizeAuthIndex(record?.auth_index ?? record?.['auth-index']);
   if (authIndex) config.authIndex = authIndex;
+  if (typeof record?.auth_id === 'string') config.authId = record.auth_id;
 
   const cloakRaw = record?.cloak;
   if (isRecord(cloakRaw)) {
@@ -222,7 +224,7 @@ const normalizeGeminiKeyConfig = (item: unknown): GeminiKeyConfig | null => {
     apiKey = item;
   }
   const trimmed = String(apiKey || '').trim();
-  if (!trimmed) return null;
+  if (!trimmed && !record?.auth_id) return null;
 
   const config: GeminiKeyConfig = { apiKey: trimmed, ...normalizeRuntimePolicy(record) };
   const weight = readCredentialWeight(record?.weight);
@@ -248,8 +250,9 @@ const normalizeGeminiKeyConfig = (item: unknown): GeminiKeyConfig | null => {
   if (headers) config.headers = headers;
   const excludedModels = normalizeExcludedModels(record?.['excluded-models']);
   if (excludedModels.length) config.excludedModels = excludedModels;
-  const authIndex = normalizeAuthIndex(record?.['auth-index']);
+  const authIndex = normalizeAuthIndex(record?.auth_index ?? record?.['auth-index']);
   if (authIndex) config.authIndex = authIndex;
+  if (typeof record?.auth_id === 'string') config.authId = record.auth_id;
   return config;
 };
 
@@ -260,7 +263,10 @@ const normalizeOpenAIProvider = (
   if (!isRecord(provider)) return null;
   const name = provider.name;
   const baseUrl = provider['base-url'];
-  if (!name || !baseUrl) return null;
+  const keyedIdentity =
+    Array.isArray(provider.keys) &&
+    provider.keys.some((entry) => isRecord(entry) && typeof entry.auth_id === 'string');
+  if (!baseUrl || (!name && !provider.auth_id && !keyedIdentity)) return null;
 
   const apiKeyEntries = Array.isArray(provider.keys)
     ? (provider.keys
@@ -276,7 +282,7 @@ const normalizeOpenAIProvider = (
   const priority = provider.priority;
 
   const result: OpenAIProviderConfig = {
-    name: String(name),
+    name: String(name ?? ''),
     baseUrl: String(baseUrl),
     apiKeyEntries,
     ...normalizeRuntimePolicy(provider),
@@ -293,8 +299,9 @@ const normalizeOpenAIProvider = (
   if (headers) result.headers = headers;
   if (models.length) result.models = models;
   if (priority !== undefined) result.priority = Number(priority);
-  const authIndex = normalizeAuthIndex(provider['auth-index']);
+  const authIndex = normalizeAuthIndex(provider.auth_index ?? provider['auth-index']);
   if (authIndex) result.authIndex = authIndex;
+  if (typeof provider.auth_id === 'string') result.authId = provider.auth_id;
   if (sourceIndex !== undefined) result.sourceIndex = sourceIndex;
   return result;
 };
