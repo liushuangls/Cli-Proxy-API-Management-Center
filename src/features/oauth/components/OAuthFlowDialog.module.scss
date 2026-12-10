@@ -140,6 +140,12 @@
   color: var(--text-secondary);
 }
 
+.setupCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
 .signUpPrompt {
   color: var(--text-tertiary);
 }

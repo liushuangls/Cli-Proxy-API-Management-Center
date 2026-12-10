@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useAuthStore, useNotificationStore } from '@/stores';
+import { useAuthStore, useConfigStore, useNotificationStore } from '@/stores';
 import { oauthApi, pluginsApi } from '@/services/api';
 import { getErrorMessage, isRecord } from '@/utils/helpers';
 import { notifyAuthFilesChanged } from '@/features/authFiles/authFilesEvents';
@@ -28,6 +28,7 @@ export interface ProviderFlowState {
   callbackError?: string;
   /** 本地校验失败（未提交到后端），内联展示在输入框下。 */
   callbackValidation?: string;
+  missingConfigField?: string;
 }
 
 interface UseOAuthFlowsOptions {
@@ -262,8 +263,21 @@ export function useOAuthFlows({ providerCards, isFocused }: UseOAuthFlowsOptions
       callbackValidation: undefined,
       callbackUrl: '',
       callbackSubmitting: false,
+      missingConfigField: undefined,
     });
     try {
+      if (provider === 'google-ultra') {
+        const { googleUltraMissingField: field } = await useConfigStore
+          .getState()
+          .fetchConfig(true);
+        if (!attempt.isCurrent()) return;
+        if (field) {
+          attempt.invalidate();
+          setStates((prev) => ({ ...prev, [provider]: { missingConfigField: field } }));
+          notify(provider, providerText(provider, 'config_required'), 'warning');
+          return;
+        }
+      }
       const res = await oauthApi.startAuth(provider, attempt.signal);
       if (!attempt.isCurrent()) return;
       if (!res.state) {

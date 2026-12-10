@@ -1,16 +1,31 @@
-import { isMap, isScalar, isSeq, parseDocument } from 'yaml';
+import { isAlias, isMap, isScalar, isSeq, parseDocument } from 'yaml';
 import { DEFAULT_VISUAL_VALUES } from '@/types/visualConfig';
 import type {
   CodexLiveICEServerDraft,
   VisualConfigValues,
   VisualConfigValidationErrors,
 } from '@/types/visualConfig';
-import { assertConfigListsUnchanged } from '@/services/api/configPatch';
+import { assertConfigListsUnchanged, ConfigDraftConflictError } from '@/services/api/configPatch';
 import { readConfigBoolean } from './visualConfigBoolean';
 
 // Source: backend config_v8.go/config_types.go. Shared upstream behavior lives
 // under upstream.*/client.codex; only OAuth-only provider paths keep oauth.providers.*.
 export const ADDITION_FIELDS = [
+  {
+    key: 'googleUltraClientId',
+    path: 'oauth.providers.google-ultra.client-id'.split('.'),
+    kind: 'string',
+  },
+  {
+    key: 'googleUltraClientSecret',
+    path: 'oauth.providers.google-ultra.client-secret'.split('.'),
+    kind: 'string',
+  },
+  {
+    key: 'googleUltraClientVersion',
+    path: 'oauth.providers.google-ultra.client-version'.split('.'),
+    kind: 'string',
+  },
   {
     key: 'routingSessionAffinitySubagents',
     path: 'routing.session-affinity-subagents'.split('.'),
@@ -145,8 +160,14 @@ export function readVisualAdditions(doc: Doc) {
     VisualConfigValues,
     (typeof ADDITION_FIELDS)[number]['key'] | typeof ICE_KEY
   >;
+  const resolve = (node: unknown): unknown => (isAlias(node) ? node.resolve(doc) : node);
   for (const { key, path, kind } of ADDITION_FIELDS) {
-    const raw = doc.getIn(path);
+    let raw = doc.getIn(path);
+    if (key.startsWith('googleUltraClient')) {
+      let node: unknown = resolve(doc.contents);
+      for (const field of path) node = isMap(node) ? resolve(node.get(field, true)) : undefined;
+      raw = isScalar(node) ? node.value : undefined;
+    }
     Object.assign(values, {
       [key]:
         kind === 'boolean' ? readConfigBoolean(raw, DEFAULT_VISUAL_VALUES[key]) : String(raw ?? ''),
@@ -172,6 +193,30 @@ function parents(doc: Doc, path: string[]) {
     if (!isMap(doc.getIn(parent, true))) doc.setIn(parent, doc.createNode({}));
   }
 }
+// Like the OAuth list writer, refuse shared nodes and unexpected shapes before
+// modifying the AST. Only missing or null parents may become new maps.
+function assertScalarEditSafe(doc: Doc, path: string[]) {
+  let node: unknown = doc.contents;
+  for (const [i, key] of path.entries()) {
+    if (node === undefined || (isScalar(node) && node.value === null && !node.anchor)) return;
+    if (!isMap(node) || node.anchor)
+      throw new ConfigDraftConflictError(path, 'unsafe_yaml_structure');
+    // getIn/setIn do not resolve aliased keys; deleting an anchored key would
+    // also remove its definition for any other users.
+    for (const pair of node.items) {
+      const name = isAlias(pair.key) ? pair.key.resolve(doc) : pair.key;
+      if (
+        isScalar(name) &&
+        name.value === key &&
+        (isAlias(pair.key) || (i === path.length - 1 && name.anchor))
+      )
+        throw new ConfigDraftConflictError(path, 'unsafe_yaml_structure');
+    }
+    node = node.get(key, true);
+  }
+  if (node !== undefined && (!isScalar(node) || node.anchor))
+    throw new ConfigDraftConflictError(path, 'unsafe_yaml_structure');
+}
 export const iceURLs = (text: string) =>
   text
     .split('\n')
@@ -184,6 +229,7 @@ export function writeVisualAdditions(
 ) {
   for (const { key, path, kind } of ADDITION_FIELDS) {
     if (!dirty.has(key)) continue;
+    if (key.startsWith('googleUltraClient')) assertScalarEditSafe(doc, path);
     const value = values[key];
     if (typeof value === 'string' && !value.trim()) {
       doc.deleteIn(path);

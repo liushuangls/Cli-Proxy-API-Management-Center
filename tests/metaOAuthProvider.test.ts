@@ -102,6 +102,7 @@ describe('Muse (Meta) provider and device OAuth', () => {
           onCallbackChange: () => {},
           onCallbackSubmit: () => {},
           onViewAuthFiles: () => {},
+          onConfigure: () => {},
           onClose: () => {},
         })
       )

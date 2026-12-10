@@ -24,6 +24,7 @@ import type { PluginListEntry } from '@/types';
 describe('OAuth dialog view resolution', () => {
   test('maps every flow state to exactly one view', () => {
     expect(resolveFlowView({})).toBe('idle');
+    expect(resolveFlowView({ missingConfigField: 'googleUltraClientId' })).toBe('setup');
     // 正在生成链接：已进入步骤视图（骨架占位）
     expect(resolveFlowView({ status: 'waiting' })).toBe('flow');
     expect(resolveFlowView({ status: 'waiting', url: 'https://a.test' })).toBe('flow');

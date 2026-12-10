@@ -128,6 +128,9 @@ export type VisualConfigValues = {
   discoveryAuthRequired: boolean;
   discoveryAdvertiseManagement: boolean;
 
+  googleUltraClientId: string;
+  googleUltraClientSecret: string;
+  googleUltraClientVersion: string;
   routingSessionAffinitySubagents: boolean;
   saveCooldownStatus: boolean;
   transientErrorCooldownSeconds: string;
@@ -231,6 +234,9 @@ export const DEFAULT_VISUAL_VALUES: VisualConfigValues = {
   discoveryAuthRequired: true,
   discoveryAdvertiseManagement: false,
 
+  googleUltraClientId: '',
+  googleUltraClientSecret: '',
+  googleUltraClientVersion: '',
   routingSessionAffinitySubagents: true,
   saveCooldownStatus: false,
   transientErrorCooldownSeconds: '',

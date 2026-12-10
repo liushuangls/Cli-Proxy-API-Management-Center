@@ -25,6 +25,38 @@ export function SectionOAuthBehavior({
       hint={t('config_management.visual.additions.oauthHint')}
     >
       <FieldStack>
+        <SettingList
+          title={t('auth_files.filter_google-ultra')}
+          description={t('config_management.visual.additions.googleUltraHint')}
+        >
+          <TextSetting
+            fieldId="googleUltraClientId"
+            size="lg"
+            wide
+            label={t('config_management.visual.additions.googleUltraClientId')}
+            value={values.googleUltraClientId}
+            disabled={disabled}
+            onChange={(googleUltraClientId) => onChange({ googleUltraClientId })}
+          />
+          <TextSetting
+            fieldId="googleUltraClientSecret"
+            label={t('config_management.visual.additions.googleUltraClientSecret')}
+            type="password"
+            autoComplete="new-password"
+            value={values.googleUltraClientSecret}
+            disabled={disabled}
+            onChange={(googleUltraClientSecret) => onChange({ googleUltraClientSecret })}
+          />
+          <TextSetting
+            fieldId="googleUltraClientVersion"
+            label={t('config_management.visual.additions.googleUltraClientVersion')}
+            description={t('config_management.visual.additions.googleUltraClientVersionHint')}
+            value={values.googleUltraClientVersion}
+            disabled={disabled}
+            onChange={(googleUltraClientVersion) => onChange({ googleUltraClientVersion })}
+          />
+        </SettingList>
+
         <SettingList title={t('config_management.visual.additions.claudeTitle')}>
           <ToggleSetting
             fieldId="claudeModelLevelCooling"
