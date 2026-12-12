@@ -138,6 +138,7 @@ describe('credential usage response', () => {
 const originalCapture = apiClient.captureConnection;
 afterEach(() => {
   apiClient.captureConnection = originalCapture;
+  apiClient.setConfig({ apiBase: '', managementKey: '' });
 });
 
 test('pagination pins the server time window and retains credential scope', async () => {

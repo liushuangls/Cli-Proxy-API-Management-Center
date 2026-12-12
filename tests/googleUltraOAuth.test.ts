@@ -6,7 +6,9 @@ import { runVisualConfig } from './helpers/visualConfig';
 import { ConfigDraftConflictError } from '@/services/api/configPatch';
 
 test('Google(SIWG) starts in web UI mode and submits the full Google AI Ultra callback', async () => {
-  const card = OAUTH_PROVIDERS.find(({ id }) => id === 'google-ultra');
+  const cards = OAUTH_PROVIDERS.filter(({ id }) => id === 'google-ultra');
+  expect(cards).toHaveLength(1);
+  const [card] = cards;
   expect(card?.flow).toBe('browser');
   expect(supportsManualCallback(card!)).toBe(true);
   const get = spyOn(apiClient, 'get').mockResolvedValue({

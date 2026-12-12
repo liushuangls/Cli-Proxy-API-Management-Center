@@ -5,23 +5,23 @@ import { Select } from '@/components/ui/Select';
 import { CredentialTryoutChat } from '@/features/authFiles/components/AuthFileTryoutSheet';
 import { CredentialUsageSheet } from '@/features/authFiles/components/AuthFileUsageSheet';
 import { getProviderCredentials } from '../providerCredentials';
-import type { ProviderResource } from '../types';
+import type { ProviderActivityTarget } from '../providerCredentials';
 
 export type ProviderAction = 'tryout' | 'usage';
-export type OpenProviderAction = (resource: ProviderResource, action: ProviderAction) => void;
+export type OpenProviderAction = (resource: ProviderActivityTarget, action: ProviderAction) => void;
 
 export function ProviderActivityButtons({
   resource,
   disabled,
   onOpen,
 }: {
-  resource: ProviderResource;
+  resource: ProviderActivityTarget;
   disabled?: boolean;
   onOpen: OpenProviderAction;
 }) {
   const { t } = useTranslation();
   const credentials = getProviderCredentials(resource);
-  const label = resource.name || resource.identifier;
+  const label = 'members' in resource ? resource.name : resource.name || resource.identifier;
   const complete = credentials.length > 0 && credentials.every((c) => c.id && c.index);
   const canTry = credentials.some((c) => c.id && c.index && !c.disabled);
   return (
@@ -34,7 +34,7 @@ export function ProviderActivityButtons({
         title={t(
           canTry
             ? 'auth_tryout.title'
-            : resource.disabled
+            : credentials.length > 0 && credentials.every((c) => c.disabled)
               ? 'auth_tryout.disabled'
               : 'providersPage.activity.unavailable'
         )}
@@ -62,7 +62,7 @@ export function ProviderActivitySheet({
   open,
   onClose,
 }: {
-  resource: ProviderResource;
+  resource: ProviderActivityTarget;
   action: ProviderAction;
   open: boolean;
   onClose: () => void;
@@ -74,7 +74,7 @@ export function ProviderActivitySheet({
     [credentials]
   );
   const [picked, setPicked] = useState('');
-  const label = resource.name || resource.identifier;
+  const label = 'members' in resource ? resource.name : resource.name || resource.identifier;
   if (action === 'usage') {
     return (
       <CredentialUsageSheet

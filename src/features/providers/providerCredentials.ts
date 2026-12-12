@@ -2,7 +2,7 @@ import type { OpenAIProviderConfig, ProviderKeyConfig } from '@/types';
 import { hasDisableAllModelsRule } from '@/components/providers/utils';
 import { maskApiKey } from '@/utils/format';
 import { isMultiProtocolSponsorBrand } from './sponsorDefinitions';
-import type { ProviderResource, SponsorProviderRaw } from './types';
+import type { NativeSection, ProviderResource, SponsorProviderRaw } from './types';
 
 export type ProviderCredential = {
   id?: string;
@@ -11,7 +11,9 @@ export type ProviderCredential = {
   disabled: boolean;
 };
 
-export function getProviderCredentials(resource: ProviderResource): ProviderCredential[] {
+export type ProviderActivityTarget = ProviderResource | NativeSection;
+
+export function getProviderCredentials(resource: ProviderActivityTarget): ProviderCredential[] {
   const items: ProviderCredential[] = [];
   function add(
     config: { authId?: string; authIndex?: string; apiKey?: string },
@@ -30,7 +32,11 @@ export function getProviderCredentials(resource: ProviderResource): ProviderCred
     const entries = config.apiKeyEntries?.length ? config.apiKeyEntries : [config];
     for (const entry of entries) add(entry, 'OpenAI', config.disabled === true);
   }
-  if (isMultiProtocolSponsorBrand(resource.brand)) {
+  if ('members' in resource) {
+    for (const member of resource.members) {
+      add(member.raw as ProviderKeyConfig, '', member.disabled);
+    }
+  } else if (isMultiProtocolSponsorBrand(resource.brand)) {
     const raw = resource.raw as SponsorProviderRaw;
     for (const { config } of raw.openai) openAI(config);
     for (const protocol of ['claude', 'codex', 'gemini'] as const) {
@@ -43,4 +49,12 @@ export function getProviderCredentials(resource: ProviderResource): ProviderCred
     add(resource.raw as ProviderKeyConfig, '', resource.disabled);
   }
   return items;
+}
+
+// A refresh can replace a connection at the same group index. Never retarget an open sheet.
+export function providerActivityKey(target: ProviderActivityTarget): string {
+  return JSON.stringify([
+    'members' in target ? target.source.groupIndex : target.id,
+    getProviderCredentials(target).map(({ id, index }) => [id, index]),
+  ]);
 }
