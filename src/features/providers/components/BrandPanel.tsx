@@ -237,9 +237,10 @@ export function BrandPanel({
             <ConnectionCard
               key={`${group.id}:${section.source.groupIndex}`}
               activity={
-                section.members.length > 0 && (
+                (section.members.length > 0 || group.id === 'claude') && (
                   <ProviderActivityButtons
                     resource={section}
+                    onConfigure={() => onEditGroup(section)}
                     disabled={disableMutations}
                     onOpen={onActivity}
                   />

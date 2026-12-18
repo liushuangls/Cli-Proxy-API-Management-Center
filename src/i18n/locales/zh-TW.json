@@ -2533,7 +2533,8 @@
     "activity": {
       "credential": "試用憑證",
       "tryHint": "對話固定使用所選供應商憑證，並計入該供應商用量。切換憑證會開始新對話。",
-      "unavailable": "無法識別供應商憑證，請重新整理供應商設定。"
+      "unavailable": "無法識別供應商憑證，請重新整理供應商設定。",
+      "empty": "請先為此連線新增並儲存憑證。"
     }
   },
   "claude_reset": {
@@ -2693,7 +2694,30 @@
     "error_request_scoped": "請求錯誤",
     "error_force_cooldown": "觸發冷卻",
     "cache_rate": "快取率",
-    "cache_rate_note": "快取率 = 快取讀取 token ÷ 輸入 token；彙總依累計 token 計算，沒有輸入時顯示 —。"
+    "cache_rate_note": "快取率 = 快取讀取 token ÷ 輸入 token；彙總依累計 token 計算，沒有輸入時顯示 —。",
+    "diagnosis": {
+      "title": "快取診斷",
+      "hint": "比對相同呼叫端、工作階段、憑證與模型上一次可比較的成功請求。展開標記查看詳細資訊。",
+      "zero": "未見快取讀取",
+      "write": "寫入但未讀取",
+      "drop": "快取讀取量下降",
+      "first": "暫無可比請求",
+      "no_session": "未辨識工作階段",
+      "overlap": "請求時間重疊",
+      "unavailable": "前綴資料不完整",
+      "system": "系統提示詞變更",
+      "tools": "工具定義變更",
+      "message": "第 {{position}} 則訊息變更",
+      "shorter": "歷史訊息減少",
+      "cache_key": "快取鍵變更",
+      "same": "已比對的前綴一致",
+      "legacy": "舊紀錄無前綴資料",
+      "previous": "上次請求於 {{time}}，讀取 {{tokens}} 個快取 token，間隔 {{gap}} 秒。",
+      "expiry": "間隔已達上次寫入的 {{minutes}} 分鐘有效期，快取可能已過期。",
+      "possible": "可能是快取過期、前綴過短或上游未回報讀取量。無法確定實際原因。",
+      "caution": "無法僅憑讀取量判斷快取失效。前綴變更也可能只影響部分快取。",
+      "changed": "前綴不一致 · {{detail}}"
+    }
   },
   "auth_tryout": {
     "title": "試用",

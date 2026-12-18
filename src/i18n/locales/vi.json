@@ -2487,7 +2487,8 @@
     "activity": {
       "credential": "Thông tin xác thực",
       "tryHint": "Cuộc trò chuyện dùng thông tin xác thực đã chọn và được tính vào mức sử dụng của nhà cung cấp. Đổi thông tin xác thực sẽ bắt đầu cuộc trò chuyện mới.",
-      "unavailable": "Không tìm thấy định danh xác thực. Hãy tải lại cấu hình nhà cung cấp."
+      "unavailable": "Không tìm thấy định danh xác thực. Hãy tải lại cấu hình nhà cung cấp.",
+      "empty": "Hãy thêm và lưu thông tin xác thực cho kết nối này."
     }
   },
   "devin_quota": {
@@ -2702,7 +2703,30 @@
     "error_request_scoped": "Lỗi yêu cầu",
     "error_force_cooldown": "Đã kích hoạt thời gian chờ",
     "cache_rate": "Tỷ lệ bộ nhớ đệm",
-    "cache_rate_note": "Tỷ lệ = token đọc bộ nhớ đệm / tổng token đầu vào. Tính theo tổng token; không có đầu vào hiển thị —."
+    "cache_rate_note": "Tỷ lệ = token đọc bộ nhớ đệm / tổng token đầu vào. Tính theo tổng token; không có đầu vào hiển thị —.",
+    "diagnosis": {
+      "title": "Chẩn đoán bộ nhớ đệm",
+      "hint": "So với yêu cầu thành công gần nhất có thể đối chiếu của cùng bên gọi, phiên, thông tin xác thực và mô hình. Mở nhãn để xem chi tiết.",
+      "zero": "Không ghi nhận lượt đọc",
+      "write": "Có ghi nhưng không đọc",
+      "drop": "Lượng đọc giảm",
+      "first": "Chưa có dữ liệu đối chiếu",
+      "no_session": "Không xác định phiên",
+      "overlap": "Yêu cầu chồng thời gian",
+      "unavailable": "Thiếu dữ liệu tiền tố",
+      "system": "Lời nhắc hệ thống thay đổi",
+      "tools": "Công cụ thay đổi",
+      "message": "Tin nhắn {{position}} thay đổi",
+      "shorter": "Lịch sử ngắn hơn",
+      "cache_key": "Khóa bộ nhớ đệm thay đổi",
+      "same": "Tiền tố đã so sánh trùng nhau",
+      "legacy": "Bản ghi cũ thiếu tiền tố",
+      "previous": "Yêu cầu trước lúc {{time}} đã đọc {{tokens}} token từ bộ nhớ đệm. Khoảng cách là {{gap}} giây.",
+      "expiry": "Đã đạt thời hạn {{minutes}} phút của lần ghi trước. Bộ nhớ đệm có thể đã hết hạn.",
+      "possible": "Có thể do hết hạn, tiền tố ngắn hoặc thiếu dữ liệu từ nhà cung cấp. Chưa rõ nguyên nhân chính xác.",
+      "caution": "Lượng đọc không đủ để xác nhận trượt bộ nhớ đệm. Tiền tố thay đổi có thể chỉ ảnh hưởng một phần.",
+      "changed": "Tiền tố khác · {{detail}}"
+    }
   },
   "auth_tryout": {
     "title": "Dùng thử",

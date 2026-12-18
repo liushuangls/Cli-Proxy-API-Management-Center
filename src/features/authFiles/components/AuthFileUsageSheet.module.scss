@@ -120,3 +120,44 @@
     justify-content: center;
   }
 }
+
+.table .diagnosisCell {
+  white-space: normal;
+  min-width: 158px;
+  max-width: 240px;
+  overflow-wrap: anywhere;
+
+  &:empty::after {
+    content: '—';
+    color: var(--text-tertiary);
+  }
+}
+
+.diagnosis {
+  font-size: 12px;
+  line-height: 1.55;
+
+  summary {
+    cursor: pointer;
+    color: var(--text-primary);
+  }
+
+  summary span:last-child {
+    display: block;
+    color: var(--text-secondary);
+  }
+
+  p {
+    margin: 6px 0 0;
+    color: var(--text-secondary);
+  }
+}
+
+.decline,
+.neutral {
+  font-weight: 600;
+}
+
+.decline {
+  color: var(--warning-color);
+}

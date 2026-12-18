@@ -6,6 +6,7 @@ import { CredentialTryoutChat } from '@/features/authFiles/components/AuthFileTr
 import { CredentialUsageSheet } from '@/features/authFiles/components/AuthFileUsageSheet';
 import { getProviderCredentials } from '../providerCredentials';
 import type { ProviderActivityTarget } from '../providerCredentials';
+import styles from './ProviderActivity.module.scss';
 
 export type ProviderAction = 'tryout' | 'usage';
 export type OpenProviderAction = (resource: ProviderActivityTarget, action: ProviderAction) => void;
@@ -14,18 +15,29 @@ export function ProviderActivityButtons({
   resource,
   disabled,
   onOpen,
+  onConfigure,
 }: {
   resource: ProviderActivityTarget;
   disabled?: boolean;
   onOpen: OpenProviderAction;
+  onConfigure?: () => void;
 }) {
   const { t } = useTranslation();
   const credentials = getProviderCredentials(resource);
   const label = 'members' in resource ? resource.name : resource.name || resource.identifier;
-  const complete = credentials.length > 0 && credentials.every((c) => c.id && c.index);
+  const empty = credentials.length === 0;
+  const complete = !empty && credentials.every((c) => c.id && c.index);
   const canTry = credentials.some((c) => c.id && c.index && !c.disabled);
   return (
     <>
+      {empty && onConfigure && (
+        <div className={styles.setup}>
+          <span>{t('providersPage.activity.empty')}</span>
+          <Button type="button" size="sm" variant="ghost" disabled={disabled} onClick={onConfigure}>
+            {t('providersPage.groupActions.append')}
+          </Button>
+        </div>
+      )}
       <Button
         size="sm"
         variant="secondary"
@@ -34,9 +46,11 @@ export function ProviderActivityButtons({
         title={t(
           canTry
             ? 'auth_tryout.title'
-            : credentials.length > 0 && credentials.every((c) => c.disabled)
-              ? 'auth_tryout.disabled'
-              : 'providersPage.activity.unavailable'
+            : empty
+              ? 'providersPage.activity.empty'
+              : credentials.every((c) => c.disabled)
+                ? 'auth_tryout.disabled'
+                : 'providersPage.activity.unavailable'
         )}
         onClick={() => onOpen(resource, 'tryout')}
       >
@@ -47,7 +61,13 @@ export function ProviderActivityButtons({
         variant="secondary"
         disabled={disabled || !complete}
         aria-label={t('auth_usage.open', { name: label })}
-        title={t(complete ? 'auth_usage.title' : 'providersPage.activity.unavailable')}
+        title={t(
+          complete
+            ? 'auth_usage.title'
+            : empty
+              ? 'providersPage.activity.empty'
+              : 'providersPage.activity.unavailable'
+        )}
         onClick={() => onOpen(resource, 'usage')}
       >
         {t('auth_usage.title')}

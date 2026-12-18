@@ -2542,7 +2542,8 @@
     "activity": {
       "credential": "Kimlik bilgisi",
       "tryHint": "Sohbet seçilen sağlayıcı kimlik bilgisini kullanır ve sağlayıcının kullanımına eklenir. Kimlik bilgisini değiştirmek yeni bir sohbet başlatır.",
-      "unavailable": "Kimlik bilgisi tanımlayıcısı bulunamadı. Sağlayıcı yapılandırmasını yenileyin."
+      "unavailable": "Kimlik bilgisi tanımlayıcısı bulunamadı. Sağlayıcı yapılandırmasını yenileyin.",
+      "empty": "Önce bu bağlantıya bir kimlik bilgisi ekleyip kaydedin."
     }
   },
   "claude_reset": {
@@ -2702,7 +2703,30 @@
     "error_request_scoped": "İstek hatası",
     "error_force_cooldown": "Bekleme süresi etkinleştirildi",
     "cache_rate": "Önbellek oranı",
-    "cache_rate_note": "Önbellek okuma tokenları / toplam girdi tokenları. Toplam tokenlar üzerinden hesaplanır; girdi yoksa — gösterilir."
+    "cache_rate_note": "Önbellek okuma tokenları / toplam girdi tokenları. Toplam tokenlar üzerinden hesaplanır; girdi yoksa — gösterilir.",
+    "diagnosis": {
+      "title": "Önbellek tanısı",
+      "hint": "Aynı istemci, oturum, kimlik bilgisi ve model için karşılaştırılabilir son başarılı istekle karşılaştırılır. Ayrıntılar için etiketi açın.",
+      "zero": "Okuma bildirilmedi",
+      "write": "Yazıldı ama okunmadı",
+      "drop": "Okunan token azaldı",
+      "first": "Karşılaştırılacak istek yok",
+      "no_session": "Oturum belirlenemedi",
+      "overlap": "İstekler çakışıyor",
+      "unavailable": "Önek bilgisi eksik",
+      "system": "Sistem istemi değişti",
+      "tools": "Araçlar değişti",
+      "message": "{{position}}. ileti değişti",
+      "shorter": "İleti geçmişi kısaldı",
+      "cache_key": "Önbellek anahtarı değişti",
+      "same": "Karşılaştırılan önek aynı",
+      "legacy": "Eski kayıtta önek bilgisi yok",
+      "previous": "Önceki istek ({{time}}) önbellekten {{tokens}} token okudu. Aradan {{gap}} saniye geçti.",
+      "expiry": "Önceki yazmanın {{minutes}} dakikalık saklama süresi doldu. Önbellek geçersiz olabilir.",
+      "possible": "Sürenin dolması, kısa önek veya eksik sağlayıcı verisi olası nedenlerdir. Kesin neden bilinmiyor.",
+      "caution": "Yalnızca okuma sayısı önbellek kaybını kanıtlamaz. Önek değişikliği önbelleğin bir kısmını etkileyebilir.",
+      "changed": "Önek farklı · {{detail}}"
+    }
   },
   "auth_tryout": {
     "title": "Dene",

@@ -2542,7 +2542,8 @@
     "activity": {
       "credential": "Credential",
       "tryHint": "This chat uses the selected provider credential and counts toward its usage. Switching credentials starts a new chat.",
-      "unavailable": "The credential identity is unavailable. Refresh the provider configuration."
+      "unavailable": "The credential identity is unavailable. Refresh the provider configuration.",
+      "empty": "Add and save a credential for this connection first."
     }
   },
   "claude_reset": {
@@ -2702,7 +2703,30 @@
     "error_request_scoped": "Request error",
     "error_force_cooldown": "Cooldown triggered",
     "cache_rate": "Cache hit rate",
-    "cache_rate_note": "Cache hit rate = cache-read tokens / total input tokens. Aggregates use summed tokens; no input is shown as —."
+    "cache_rate_note": "Cache hit rate = cache-read tokens / total input tokens. Aggregates use summed tokens; no input is shown as —.",
+    "diagnosis": {
+      "title": "Cache diagnostics",
+      "hint": "Compared with the last comparable successful request from the same caller, session, credential and model. Expand a label for details.",
+      "zero": "No cache read reported",
+      "write": "Write without read",
+      "drop": "Fewer cached tokens",
+      "first": "No prior comparison",
+      "no_session": "No session ID",
+      "overlap": "Overlapping requests",
+      "unavailable": "Incomplete prefix data",
+      "system": "System prompt changed",
+      "tools": "Tools changed",
+      "message": "Message {{position}} changed",
+      "shorter": "Shorter message history",
+      "cache_key": "Cache key changed",
+      "same": "Compared prefix matches",
+      "legacy": "No prefix data in old records",
+      "previous": "Previous request at {{time}} read {{tokens}} cached tokens. The gap was {{gap}} seconds.",
+      "expiry": "The gap reached the previous write’s {{minutes}}-minute TTL. The cache may have expired.",
+      "possible": "Possible causes include expiry, a short prefix or missing upstream usage data. The exact cause is unknown.",
+      "caution": "Read counts alone cannot establish a miss. A prefix change may affect only part of the cache.",
+      "changed": "Prefix differs · {{detail}}"
+    }
   },
   "auth_tryout": {
     "title": "Try chat",

@@ -111,6 +111,11 @@ export function AuthFilesPage() {
   const [usageTarget, setUsageTarget] = useState<{ file: AuthFileItem; revision: number } | null>(
     null
   );
+  const closeUsage = useCallback(() => setUsageTarget(null), []);
+  const closeTryout = useCallback(
+    () => setTryoutTarget((current) => current && { ...current, open: false }),
+    []
+  );
   const [page, setPage] = useState(1);
   const [pageSizeByMode, setPageSizeByMode] = useState({
     regular: DEFAULT_REGULAR_PAGE_SIZE,
@@ -817,14 +822,14 @@ export function AuthFilesPage() {
 
       <AuthFileUsageSheet
         file={usageTarget?.revision === apiClient.getConnectionRevision() ? usageTarget.file : null}
-        onClose={() => setUsageTarget(null)}
+        onClose={closeUsage}
       />
       <AuthFileTryoutSheet
         file={
           tryoutTarget?.revision === apiClient.getConnectionRevision() ? tryoutTarget.file : null
         }
         open={tryoutTarget?.open === true}
-        onClose={() => setTryoutTarget((current) => (current ? { ...current, open: false } : null))}
+        onClose={closeTryout}
       />
 
       <BatchActionBar

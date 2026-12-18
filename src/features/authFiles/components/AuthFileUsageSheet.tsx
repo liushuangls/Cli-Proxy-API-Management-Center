@@ -18,6 +18,7 @@ import {
   getCredentialUsage,
   type CredentialUsage,
   type UsageTokens,
+  type UsageEvent,
   type UsageQuery,
   type UsageRange,
 } from '@/services/api/usageHistory';
@@ -70,6 +71,51 @@ export function CredentialUsageSheet({
     </Sheet>
   );
 }
+export function CacheNote({ event }: { event: UsageEvent }) {
+  const { t, i18n } = useTranslation();
+  const { tokens, cacheDiagnosis: diagnosis } = event;
+  if (event.failed || event.additionalUsage || event.quality !== 'complete' || !tokens.input)
+    return null;
+  const dropped = diagnosis?.previousAt && diagnosis.previousRead > tokens.cacheRead;
+  if (!dropped && tokens.cacheRead > 0) return null;
+  const reason = diagnosis?.reason ?? 'legacy';
+  const description = t(`auth_usage.diagnosis.${reason}`, { position: diagnosis?.message });
+  const changed = ['tools', 'system', 'message', 'shorter'].includes(reason);
+  const state = tokens.cacheRead > 0 ? 'drop' : tokens.cacheWrite > 0 ? 'write' : 'zero';
+  const gap = diagnosis?.previousAt
+    ? Math.max(
+        0,
+        Math.floor((Date.parse(event.timestamp) - Date.parse(diagnosis.previousAt)) / 1000)
+      )
+    : 0;
+  const ttl = diagnosis?.previousTTLSeconds;
+  return (
+    <details className={styles.diagnosis}>
+      <summary>
+        <span className={dropped ? styles.decline : styles.neutral}>
+          {t(`auth_usage.diagnosis.${state}`)}
+        </span>
+        <span>
+          {changed ? t('auth_usage.diagnosis.changed', { detail: description }) : description}
+        </span>
+      </summary>
+      {diagnosis?.previousAt && (
+        <p>
+          {t('auth_usage.diagnosis.previous', {
+            time: new Date(diagnosis.previousAt).toLocaleString(i18n.language),
+            tokens: diagnosis.previousRead.toLocaleString(i18n.language),
+            gap: gap.toLocaleString(i18n.language),
+          })}
+        </p>
+      )}
+      {ttl && gap >= ttl ? <p>{t('auth_usage.diagnosis.expiry', { minutes: ttl / 60 })}</p> : null}
+      <p>
+        {t(reason === 'same' ? 'auth_usage.diagnosis.possible' : 'auth_usage.diagnosis.caution')}
+      </p>
+    </details>
+  );
+}
+
 function UsageContent({ scope }: { scope: Scope }) {
   const { t, i18n } = useTranslation();
   const [query, setQuery] = useState<UsageQuery>({ range: '24h', page: 1 });
@@ -254,12 +300,14 @@ function UsageContent({ scope }: { scope: Scope }) {
               </Table>
 
               <h3>{t('auth_usage.events')}</h3>
+              <p className={styles.meta}>{t('auth_usage.diagnosis.hint')}</p>
               <Table className={styles.table} aria-label={t('auth_usage.events')}>
                 <TableHeader>
                   <TableRow>
                     <TableHead>{t('auth_usage.time')}</TableHead>
                     <TableHead>{t('auth_usage.model')}</TableHead>
                     <TableHead>{t('auth_usage.status')}</TableHead>
+                    <TableHead>{t('auth_usage.diagnosis.title')}</TableHead>
                     <TableHead alignRight>{t('auth_usage.latency')}</TableHead>
                     <TableHead alignRight>{t('auth_usage.cache_rate')}</TableHead>
                     {tokenHeads}
@@ -302,6 +350,9 @@ function UsageContent({ scope }: { scope: Scope }) {
                             })}
                           </small>
                         )}
+                      </TableCell>
+                      <TableCell className={styles.diagnosisCell}>
+                        <CacheNote event={event} />
                       </TableCell>
                       <TableCell alignRight>{number(event.latencyMs)} ms</TableCell>
                       <TableCell alignRight>

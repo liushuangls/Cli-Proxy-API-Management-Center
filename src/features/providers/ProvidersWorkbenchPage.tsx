@@ -167,13 +167,17 @@ export function ProvidersWorkbenchPage({ fixedBrand }: ProvidersWorkbenchPagePro
           (target) => providerActivityKey(target) === activity.id
         )
       : undefined;
+  const closeActivity = useCallback(
+    () => setActivity((current) => current && { ...current, open: false }),
+    []
+  );
   const activitySheet = activity && activityTarget && (
     <ProviderActivitySheet
       key={JSON.stringify([activity.revision, activity.brand, activity.id])}
       resource={activityTarget}
       action={activity.action}
       open={activity.open}
-      onClose={() => setActivity((current) => current && { ...current, open: false })}
+      onClose={closeActivity}
     />
   );
 

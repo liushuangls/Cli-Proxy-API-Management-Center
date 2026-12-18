@@ -106,6 +106,34 @@ describe('native workbench', () => {
     expect(html).not.toContain(en.providersPage.table.noMatch);
   });
 
+  test('Claude has setup guidance for an empty group and usable activity buttons for configured keys', () => {
+    const config = normalizeConfigResponse({
+      'api-keys': {
+        claude: [
+          { name: 'Empty Claude', 'base-url': 'https://example.invalid', keys: [] },
+          {
+            name: 'Team Claude',
+            keys: [{ 'api-key': 'test-only-credential', auth_id: 'cl-a', auth_index: 'idx-a' }],
+          },
+        ],
+      },
+    });
+    const claude = buildProviderGroups(config).find((g) => g.id === 'claude')!;
+    const html = renderConnections(claude.nativeSections!, false, claude);
+    const cards = html.match(/<article\b[\s\S]*?<\/article>/g) ?? [];
+    expect(cards).toHaveLength(2);
+    for (const card of cards) {
+      expect(card).toContain(en.auth_tryout.title);
+      expect(card).toContain(en.auth_usage.title);
+    }
+    expect(cards[0]).toContain(en.providersPage.activity.empty);
+    expect(cards[0]).toContain(en.providersPage.groupActions.append);
+    expect(cards[0].match(/<button[^>]*disabled/g)).toHaveLength(2);
+    expect(cards[1]).not.toContain(en.providersPage.activity.empty);
+    expect(cards[1]).not.toMatch(/<button[^>]*disabled/);
+    expect(html).not.toContain('test-only-credential');
+  });
+
   test('credential searches show the owning connection and its total key count', () => {
     const matches = selectVisibleSections(sections, { ...query, filter: 'fixture-two' }, usage);
     const html = renderConnections(matches, true);
@@ -117,7 +145,11 @@ describe('native workbench', () => {
   });
 });
 
-function renderConnections(nativeSections: typeof sections, disableMutations = false) {
+function renderConnections(
+  nativeSections: typeof sections,
+  disableMutations = false,
+  currentGroup = group
+) {
   return renderToStaticMarkup(
     createElement(
       I18nextProvider,
@@ -125,7 +157,7 @@ function renderConnections(nativeSections: typeof sections, disableMutations = f
       createElement(BrandPanel, {
         id: 'panel',
         labelledBy: 'tab',
-        group,
+        group: currentGroup,
         nativeSections,
         resources: [],
         controls: {

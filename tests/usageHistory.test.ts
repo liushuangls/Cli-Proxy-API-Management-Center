@@ -1,4 +1,10 @@
 import { afterEach, describe, expect, test } from 'bun:test';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createInstance } from 'i18next';
+import { I18nextProvider } from 'react-i18next';
+import en from '@/i18n/locales/en.json';
+import { CacheNote } from '@/features/authFiles/components/AuthFileUsageSheet';
 import { readFileSync } from 'node:fs';
 import { apiClient } from '../src/services/api/client';
 import { getCredentialUsage, normalizeCredentialUsage } from '../src/services/api/usageHistory';
@@ -197,4 +203,65 @@ test('provider history requests and verifies the complete credential group', asy
   expect((await read()).totals.requests).toBe(2);
   reported = ['a'];
   await expect(read()).rejects.toThrow();
+});
+
+test('cache diagnostics distinguish prefix differences, drops, possible expiry and missing evidence', async () => {
+  const i18n = createInstance();
+  await i18n.init({ lng: 'en', resources: { en: { translation: en } } });
+  const base = fixture();
+  const event = {
+    ...base.events[0],
+    failed: false,
+    status_code: 200,
+    error_code: '',
+    tokens: { ...base.events[0].tokens, cache_read: 0 },
+  };
+  const compare = {
+    previous_at: '2026-11-12T11:54:00Z',
+    previous_read: 80,
+    reason: 'message',
+    message: 2,
+  };
+  const render = (patch: Record<string, unknown>) => {
+    const data = normalizeCredentialUsage({ ...base, events: [{ ...event, ...patch }] });
+    return renderToStaticMarkup(
+      createElement(I18nextProvider, { i18n }, createElement(CacheNote, { event: data.events[0] }))
+    );
+  };
+  const changed = render({ cache_diagnosis: compare });
+  expect(changed).toContain(en.auth_usage.diagnosis.write);
+  expect(changed).toContain('Message 2 changed');
+  expect(changed).toContain('80 cached tokens');
+  expect(changed).toContain('360 seconds');
+  const hit = render({
+    tokens: { ...event.tokens, cache_read: 15 },
+    cache_diagnosis: { ...compare, reason: 'system' },
+  });
+  expect(hit).toContain(en.auth_usage.diagnosis.drop);
+  expect(hit).toContain(en.auth_usage.diagnosis.system);
+  const same = render({
+    cache_diagnosis: { ...compare, reason: 'same', previous_ttl_seconds: 300 },
+  });
+  expect(same).toContain(en.auth_usage.diagnosis.same);
+  expect(same).toContain('5-minute TTL');
+  expect(same).toContain(en.auth_usage.diagnosis.possible);
+  expect(render({})).toContain(en.auth_usage.diagnosis.legacy);
+  expect(render({ tokens: { ...event.tokens, cache_write: 0 } })).toContain(
+    en.auth_usage.diagnosis.zero
+  );
+  for (const reason of ['first', 'overlap', 'no_session', 'unavailable'] as const) {
+    expect(render({ cache_diagnosis: { reason, previous_read: 0 } })).toContain(
+      en.auth_usage.diagnosis[reason]
+    );
+  }
+  for (const patch of [
+    { failed: true },
+    { additional_usage: true },
+    { quality: 'unclassified' },
+    { tokens: base.events[0].tokens },
+  ]) {
+    expect(render(patch)).toBe('');
+  }
+  expect(() => render({ cache_diagnosis: { ...compare, message: 0 } })).toThrow();
+  expect(() => render({ cache_diagnosis: { ...compare, previous_at: 'invalid' } })).toThrow();
 });

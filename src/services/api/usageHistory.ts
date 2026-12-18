@@ -30,7 +30,28 @@ export type UsageStats = {
   tokens: UsageTokens;
 };
 
+const reasons = [
+  'first',
+  'no_session',
+  'overlap',
+  'unavailable',
+  'system',
+  'tools',
+  'message',
+  'shorter',
+  'cache_key',
+  'same',
+] as const;
+export type CacheDiagnosis = {
+  reason: (typeof reasons)[number];
+  previousAt?: string;
+  previousRead: number;
+  previousTTLSeconds?: number;
+  message?: number;
+};
+
 export type UsageEvent = {
+  cacheDiagnosis?: CacheDiagnosis;
   executionId: string;
   traceId: string;
   timestamp: string;
@@ -72,6 +93,26 @@ const timestamp = (value: unknown): string => {
   const result = text(value);
   return Number.isFinite(Date.parse(result)) ? result : invalid();
 };
+
+function normalizeDiagnosis(value: unknown): CacheDiagnosis | undefined {
+  if (value == null) return undefined;
+  const raw = record(value);
+  const reason = reasons.find((code) => code === raw.reason);
+  if (!reason) return invalid();
+  const previousAt = raw.previous_at == null ? undefined : timestamp(raw.previous_at);
+  const message = raw.message == null ? undefined : count(raw.message);
+  const previousRead = count(raw.previous_read);
+  const comparable = !['first', 'no_session', 'overlap', 'unavailable'].includes(reason);
+  if (comparable !== Boolean(previousAt) || (reason === 'message' && !message)) return invalid();
+  return {
+    reason,
+    previousAt,
+    previousRead,
+    message,
+    previousTTLSeconds:
+      raw.previous_ttl_seconds == null ? undefined : count(raw.previous_ttl_seconds),
+  };
+}
 
 const tokens = (value: unknown): UsageTokens => {
   const raw = record(value);
@@ -145,6 +186,7 @@ export function normalizeCredentialUsage(
     const event = record(value);
     return {
       executionId: text(event.execution_id),
+      cacheDiagnosis: normalizeDiagnosis(event.cache_diagnosis),
       traceId: text(event.trace_id),
       timestamp: timestamp(event.timestamp),
       model: text(event.model),

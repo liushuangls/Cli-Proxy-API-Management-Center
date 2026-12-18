@@ -2533,7 +2533,8 @@
     "activity": {
       "credential": "试用凭据",
       "tryHint": "对话固定使用所选供应商凭据，并计入该供应商用量。切换凭据会开始新对话。",
-      "unavailable": "无法识别供应商凭据，请刷新供应商配置。"
+      "unavailable": "无法识别供应商凭据，请刷新供应商配置。",
+      "empty": "请先为此连接添加并保存凭据。"
     }
   },
   "claude_reset": {
@@ -2693,7 +2694,30 @@
     "error_request_scoped": "请求错误",
     "error_force_cooldown": "触发冷却",
     "cache_rate": "缓存率",
-    "cache_rate_note": "缓存率 = 缓存读取 token ÷ 输入 token；汇总按累计 token 计算，没有输入时显示 —。"
+    "cache_rate_note": "缓存率 = 缓存读取 token ÷ 输入 token；汇总按累计 token 计算，没有输入时显示 —。",
+    "diagnosis": {
+      "title": "缓存诊断",
+      "hint": "按同一调用方、会话、凭据和模型对比最近一次可比较的成功请求。展开标记查看详情。",
+      "zero": "未见缓存读取",
+      "write": "写入但未读取",
+      "drop": "缓存读取量下降",
+      "first": "暂无可比请求",
+      "no_session": "未识别会话",
+      "overlap": "请求时间重叠",
+      "unavailable": "前缀数据不完整",
+      "system": "系统提示词变化",
+      "tools": "工具定义变化",
+      "message": "第 {{position}} 条消息变化",
+      "shorter": "历史消息减少",
+      "cache_key": "缓存键变化",
+      "same": "已比较的前缀一致",
+      "legacy": "旧记录无前缀数据",
+      "previous": "上次请求于 {{time}}，读取 {{tokens}} 个缓存 token，间隔 {{gap}} 秒。",
+      "expiry": "间隔已达到上次写入的 {{minutes}} 分钟有效期，缓存可能已过期。",
+      "possible": "可能是缓存过期、前缀过短或上游未报告读取量。无法确定实际原因。",
+      "caution": "无法仅凭读取量判断缓存失效。前缀变化也可能只影响部分缓存。",
+      "changed": "前缀不一致 · {{detail}}"
+    }
   },
   "auth_tryout": {
     "title": "试用",
