@@ -42,7 +42,11 @@ const reasons = [
   'cache_key',
   'same',
 ] as const;
+const comparisonSources = ['session', 'parent', 'similar'] as const;
 export type CacheDiagnosis = {
+  source?: (typeof comparisonSources)[number];
+  commonMessages?: number;
+  previousFinishedAt?: string;
   reason: (typeof reasons)[number];
   previousAt?: string;
   previousRead: number;
@@ -100,12 +104,25 @@ function normalizeDiagnosis(value: unknown): CacheDiagnosis | undefined {
   const reason = reasons.find((code) => code === raw.reason);
   if (!reason) return invalid();
   const previousAt = raw.previous_at == null ? undefined : timestamp(raw.previous_at);
+  const source = comparisonSources.find((code) => code === raw.source);
+  const commonMessages = raw.common_messages == null ? undefined : count(raw.common_messages);
+  const previousFinishedAt =
+    raw.previous_finished_at == null ? undefined : timestamp(raw.previous_finished_at);
+  if (raw.source != null && (!source || !previousAt)) return invalid();
+  if (
+    previousFinishedAt &&
+    (!previousAt || Date.parse(previousFinishedAt) < Date.parse(previousAt))
+  )
+    return invalid();
   const message = raw.message == null ? undefined : count(raw.message);
   const previousRead = count(raw.previous_read);
   const comparable = !['first', 'no_session', 'overlap', 'unavailable'].includes(reason);
   if (comparable !== Boolean(previousAt) || (reason === 'message' && !message)) return invalid();
   return {
     reason,
+    source,
+    commonMessages,
+    previousFinishedAt,
     previousAt,
     previousRead,
     message,

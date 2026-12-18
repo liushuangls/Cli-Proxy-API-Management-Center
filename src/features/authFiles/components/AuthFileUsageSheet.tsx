@@ -89,16 +89,29 @@ export function CacheNote({ event }: { event: UsageEvent }) {
       )
     : 0;
   const ttl = diagnosis?.previousTTLSeconds;
+  // A write may happen late in a long response. Use the end of the reference request
+  // as the conservative starting point for the expiry hint when available.
+  const idleSeconds = diagnosis?.previousFinishedAt
+    ? (Date.parse(event.timestamp) - Date.parse(diagnosis.previousFinishedAt)) / 1000
+    : gap;
+  const source = diagnosis?.source;
+  const common = diagnosis?.commonMessages ?? 0;
   return (
     <details className={styles.diagnosis}>
       <summary>
         <span className={dropped ? styles.decline : styles.neutral}>
           {t(`auth_usage.diagnosis.${state}`)}
+          {source && (
+            <span className={styles.source}> · {t(`auth_usage.diagnosis.source_${source}`)}</span>
+          )}
         </span>
         <span>
           {changed ? t('auth_usage.diagnosis.changed', { detail: description }) : description}
         </span>
       </summary>
+      {common > 0 && (
+        <p>{t('auth_usage.diagnosis.common', { length: common.toLocaleString(i18n.language) })}</p>
+      )}
       {diagnosis?.previousAt && (
         <p>
           {t('auth_usage.diagnosis.previous', {
@@ -108,7 +121,9 @@ export function CacheNote({ event }: { event: UsageEvent }) {
           })}
         </p>
       )}
-      {ttl && gap >= ttl ? <p>{t('auth_usage.diagnosis.expiry', { minutes: ttl / 60 })}</p> : null}
+      {ttl && idleSeconds >= ttl ? (
+        <p>{t('auth_usage.diagnosis.expiry', { minutes: ttl / 60 })}</p>
+      ) : null}
       <p>
         {t(reason === 'same' ? 'auth_usage.diagnosis.possible' : 'auth_usage.diagnosis.caution')}
       </p>

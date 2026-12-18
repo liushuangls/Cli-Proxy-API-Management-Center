@@ -2709,7 +2709,11 @@
     "cache_rate_note": "Önbellek okuma tokenları / toplam girdi tokenları. Toplam tokenlar üzerinden hesaplanır; girdi yoksa — gösterilir.",
     "diagnosis": {
       "title": "Önbellek tanısı",
-      "hint": "Aynı istemci, oturum, kimlik bilgisi ve model için karşılaştırılabilir son başarılı istekle karşılaştırılır. Ayrıntılar için etiketi açın.",
+      "hint": "Yalnızca aynı istemci, kimlik bilgisi ve modele ait başarılı istekler karşılaştırılır. Önce aynı oturum, sonra kaynak oturum, ardından benzer ilk mesajlar aranır. Zamanı ve farkları görmek için genişletin.",
+      "source_session": "Aynı oturum",
+      "source_parent": "Kaynak oturum",
+      "source_similar": "Benzer başlangıç (tahmin)",
+      "common": "İlk {{length}} mesaj aynı.",
       "zero": "Okuma bildirilmedi",
       "write": "Yazıldı ama okunmadı",
       "drop": "Okunan token azaldı",
@@ -2724,8 +2728,8 @@
       "cache_key": "Önbellek anahtarı değişti",
       "same": "Karşılaştırılan önek aynı",
       "legacy": "Eski kayıtta önek bilgisi yok",
-      "previous": "Önceki istek ({{time}}) önbellekten {{tokens}} token okudu. Aradan {{gap}} saniye geçti.",
-      "expiry": "Önceki yazmanın {{minutes}} dakikalık saklama süresi doldu. Önbellek geçersiz olabilir.",
+      "previous": "{{time}} tarihinde başlayan referans isteği önbellekten {{tokens}} token okudu. İsteklerin başlangıçları arasında {{gap}} saniye var.",
+      "expiry": "Referans isteğinin {{minutes}} dakikalık önbellek süresi dolmuş olabilir.",
       "possible": "Sürenin dolması, kısa önek veya eksik sağlayıcı verisi olası nedenlerdir. Kesin neden bilinmiyor.",
       "caution": "Yalnızca okuma sayısı önbellek kaybını kanıtlamaz. Önek değişikliği önbelleğin bir kısmını etkileyebilir.",
       "changed": "Önek farklı · {{detail}}"

@@ -2709,7 +2709,11 @@
     "cache_rate_note": "Cache hit rate = cache-read tokens / total input tokens. Aggregates use summed tokens; no input is shown as —.",
     "diagnosis": {
       "title": "Cache diagnostics",
-      "hint": "Compared with the last comparable successful request from the same caller, session, credential and model. Expand a label for details.",
+      "hint": "Only successful requests with the same caller, credential and model are compared. The same session takes priority, followed by the original session and then an inferred prefix match. Expand for timing and differences.",
+      "source_session": "Same session",
+      "source_parent": "Original session",
+      "source_similar": "Similar prefix (inferred)",
+      "common": "Matching initial messages: {{length}}",
       "zero": "No cache read reported",
       "write": "Write without read",
       "drop": "Fewer cached tokens",
@@ -2724,8 +2728,8 @@
       "cache_key": "Cache key changed",
       "same": "Compared prefix matches",
       "legacy": "No prefix data in old records",
-      "previous": "Previous request at {{time}} read {{tokens}} cached tokens. The gap was {{gap}} seconds.",
-      "expiry": "The gap reached the previous write’s {{minutes}}-minute TTL. The cache may have expired.",
+      "previous": "The reference request at {{time}} read {{tokens}} cached tokens. The requests started {{gap}} seconds apart.",
+      "expiry": "The reference write’s {{minutes}}-minute TTL may have expired.",
       "possible": "Possible causes include expiry, a short prefix or missing upstream usage data. The exact cause is unknown.",
       "caution": "Read counts alone cannot establish a miss. A prefix change may affect only part of the cache.",
       "changed": "Prefix differs · {{detail}}"

@@ -245,6 +245,30 @@ test('cache diagnostics distinguish prefix differences, drops, possible expiry a
   expect(same).toContain(en.auth_usage.diagnosis.same);
   expect(same).toContain('5-minute TTL');
   expect(same).toContain(en.auth_usage.diagnosis.possible);
+  const fork = render({
+    cache_diagnosis: {
+      ...compare,
+      source: 'parent',
+      common_messages: 1,
+      previous_finished_at: '2026-11-12T11:59:12Z',
+      previous_ttl_seconds: 300,
+    },
+  });
+  expect(fork).toContain(en.auth_usage.diagnosis.source_parent);
+  expect(fork).toContain('Matching initial messages: 1');
+  expect(fork).not.toContain('5-minute TTL');
+  const similar = render({
+    cache_diagnosis: { ...compare, message: 4, source: 'similar', common_messages: 3 },
+  });
+  expect(similar.split('</summary>')[0]).toContain(en.auth_usage.diagnosis.source_similar);
+  expect(similar).toContain('Message 4 changed');
+  expect(similar).toContain('Matching initial messages: 3');
+  expect(render({ cache_diagnosis: { ...compare, source: 'session' } })).toContain(
+    en.auth_usage.diagnosis.source_session
+  );
+  expect(() => render({ cache_diagnosis: { ...compare, source: 'invalid' } })).toThrow();
+  expect(() => render({ cache_diagnosis: { ...compare, common_messages: -1 } })).toThrow();
+  expect(() => render({ cache_diagnosis: { ...compare, previous_finished_at: 'bad' } })).toThrow();
   expect(render({})).toContain(en.auth_usage.diagnosis.legacy);
   expect(render({ tokens: { ...event.tokens, cache_write: 0 } })).toContain(
     en.auth_usage.diagnosis.zero

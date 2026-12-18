@@ -2709,7 +2709,11 @@
     "cache_rate_note": "Tỷ lệ = token đọc bộ nhớ đệm / tổng token đầu vào. Tính theo tổng token; không có đầu vào hiển thị —.",
     "diagnosis": {
       "title": "Chẩn đoán bộ nhớ đệm",
-      "hint": "So với yêu cầu thành công gần nhất có thể đối chiếu của cùng bên gọi, phiên, thông tin xác thực và mô hình. Mở nhãn để xem chi tiết.",
+      "hint": "Chỉ so sánh yêu cầu thành công có cùng bên gọi, thông tin xác thực và mô hình. Ưu tiên cùng phiên, sau đó đến phiên gốc, cuối cùng là suy đoán theo các tin nhắn đầu. Mở rộng để xem thời gian và khác biệt.",
+      "source_session": "Cùng phiên",
+      "source_parent": "Phiên gốc",
+      "source_similar": "Tiền tố tương tự (suy đoán)",
+      "common": "{{length}} tin nhắn đầu giống nhau.",
       "zero": "Không ghi nhận lượt đọc",
       "write": "Có ghi nhưng không đọc",
       "drop": "Lượng đọc giảm",
@@ -2724,8 +2728,8 @@
       "cache_key": "Khóa bộ nhớ đệm thay đổi",
       "same": "Tiền tố đã so sánh trùng nhau",
       "legacy": "Bản ghi cũ thiếu tiền tố",
-      "previous": "Yêu cầu trước lúc {{time}} đã đọc {{tokens}} token từ bộ nhớ đệm. Khoảng cách là {{gap}} giây.",
-      "expiry": "Đã đạt thời hạn {{minutes}} phút của lần ghi trước. Bộ nhớ đệm có thể đã hết hạn.",
+      "previous": "Yêu cầu đối chiếu lúc {{time}} đã đọc {{tokens}} token từ bộ nhớ đệm. Hai yêu cầu bắt đầu cách nhau {{gap}} giây.",
+      "expiry": "Bản ghi bộ nhớ đệm của yêu cầu đối chiếu có thể đã hết hạn sau {{minutes}} phút.",
       "possible": "Có thể do hết hạn, tiền tố ngắn hoặc thiếu dữ liệu từ nhà cung cấp. Chưa rõ nguyên nhân chính xác.",
       "caution": "Lượng đọc không đủ để xác nhận trượt bộ nhớ đệm. Tiền tố thay đổi có thể chỉ ảnh hưởng một phần.",
       "changed": "Tiền tố khác · {{detail}}"

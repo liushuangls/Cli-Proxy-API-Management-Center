@@ -123,8 +123,8 @@
 
 .table .diagnosisCell {
   white-space: normal;
-  min-width: 158px;
-  max-width: 240px;
+  min-width: 238px;
+  max-width: 280px;
   overflow-wrap: anywhere;
 
   &:empty::after {
@@ -142,7 +142,13 @@
     color: var(--text-primary);
   }
 
-  summary span:last-child {
+  .source {
+    display: inline-block;
+    font-weight: 400;
+    color: var(--text-secondary);
+  }
+
+  summary > span:last-child {
     display: block;
     color: var(--text-secondary);
   }
