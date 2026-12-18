@@ -76,12 +76,37 @@ export function CacheNote({ event }: { event: UsageEvent }) {
   const { tokens, cacheDiagnosis: diagnosis } = event;
   if (event.failed || event.additionalUsage || event.quality !== 'complete' || !tokens.input)
     return null;
-  const dropped = diagnosis?.previousAt && diagnosis.previousRead > tokens.cacheRead;
-  if (!dropped && tokens.cacheRead > 0) return null;
+  const report = event.cacheReadReport;
+  const missing = report === 'missing';
+  const carried = report === 'carried';
+  const dropped = !missing && diagnosis?.previousAt && diagnosis.previousRead > tokens.cacheRead;
+  const settingsChanged = diagnosis?.thinkingChanged || diagnosis?.generationChanged;
+  if (!dropped && tokens.cacheRead > 0 && !settingsChanged && !carried) {
+    return report === 'reported' ? (
+      <span className={styles.muted}>{t('auth_usage.diagnosis.reported')}</span>
+    ) : null;
+  }
   const reason = diagnosis?.reason ?? 'legacy';
   const description = t(`auth_usage.diagnosis.${reason}`, { position: diagnosis?.message });
   const changed = ['tools', 'system', 'message', 'shorter'].includes(reason);
-  const state = tokens.cacheRead > 0 ? 'drop' : tokens.cacheWrite > 0 ? 'write' : 'zero';
+  const readLabel = () => {
+    if (missing) return t('auth_usage.diagnosis.missing');
+    if (dropped && tokens.cacheRead > 0) return t('auth_usage.diagnosis.drop');
+    if (carried) return t('auth_usage.diagnosis.carried');
+    if (report === 'reported')
+      return t(
+        tokens.cacheRead ? 'auth_usage.diagnosis.reported' : 'auth_usage.diagnosis.explicitZero'
+      );
+    return t(tokens.cacheWrite > 0 ? 'auth_usage.diagnosis.write' : 'auth_usage.diagnosis.zero');
+  };
+  const thinking =
+    diagnosis?.thinkingChanged &&
+    (diagnosis.previousThinkingLevel && diagnosis.thinkingLevel
+      ? t('auth_usage.diagnosis.levelChange', {
+          before: diagnosis.previousThinkingLevel,
+          after: diagnosis.thinkingLevel,
+        })
+      : t('auth_usage.diagnosis.thinkingChange'));
   const gap = diagnosis?.previousAt
     ? Math.max(
         0,
@@ -100,33 +125,57 @@ export function CacheNote({ event }: { event: UsageEvent }) {
     <details className={styles.diagnosis}>
       <summary>
         <span className={dropped ? styles.decline : styles.neutral}>
-          {t(`auth_usage.diagnosis.${state}`)}
+          {readLabel()}
           {source && (
             <span className={styles.source}> · {t(`auth_usage.diagnosis.source_${source}`)}</span>
           )}
         </span>
-        <span>
-          {changed ? t('auth_usage.diagnosis.changed', { detail: description }) : description}
-        </span>
+        {thinking && <span>{thinking}</span>}
+        {diagnosis?.generationChanged && <span>{t('auth_usage.diagnosis.generationChange')}</span>}
+        {(diagnosis || !report) && !(reason === 'same' && settingsChanged) && (
+          <span>
+            {changed ? t('auth_usage.diagnosis.changed', { detail: description }) : description}
+          </span>
+        )}
       </summary>
+      {missing && <p>{t('auth_usage.diagnosis.missingHint')}</p>}
+      {carried && (
+        <p>
+          {t('auth_usage.diagnosis.carriedHint', {
+            tokens: tokens.cacheRead.toLocaleString(i18n.language),
+          })}
+        </p>
+      )}
+      {settingsChanged && <p>{t('auth_usage.diagnosis.settingsHint')}</p>}
       {common > 0 && (
         <p>{t('auth_usage.diagnosis.common', { length: common.toLocaleString(i18n.language) })}</p>
       )}
       {diagnosis?.previousAt && (
         <p>
-          {t('auth_usage.diagnosis.previous', {
-            time: new Date(diagnosis.previousAt).toLocaleString(i18n.language),
-            tokens: diagnosis.previousRead.toLocaleString(i18n.language),
-            gap: gap.toLocaleString(i18n.language),
-          })}
+          {t(
+            diagnosis.previousReadMissing
+              ? 'auth_usage.diagnosis.previousMissing'
+              : 'auth_usage.diagnosis.previous',
+            {
+              time: new Date(diagnosis.previousAt).toLocaleString(i18n.language),
+              tokens: diagnosis.previousRead.toLocaleString(i18n.language),
+              gap: gap.toLocaleString(i18n.language),
+            }
+          )}
         </p>
       )}
       {ttl && idleSeconds >= ttl ? (
         <p>{t('auth_usage.diagnosis.expiry', { minutes: ttl / 60 })}</p>
       ) : null}
-      <p>
-        {t(reason === 'same' ? 'auth_usage.diagnosis.possible' : 'auth_usage.diagnosis.caution')}
-      </p>
+      {!missing && !settingsChanged && (tokens.cacheRead === 0 || dropped) && (
+        <p>
+          {t(
+            reason === 'same' && !report
+              ? 'auth_usage.diagnosis.possible'
+              : 'auth_usage.diagnosis.caution'
+          )}
+        </p>
+      )}
     </details>
   );
 }
@@ -174,10 +223,10 @@ function UsageContent({ scope }: { scope: Scope }) {
       {t(`auth_usage.${column}`)}
     </TableHead>
   ));
-  const tokenCells = (tokens: UsageTokens) =>
+  const tokenCells = (tokens: UsageTokens, missingRead = false) =>
     tokenColumns.map((column) => (
       <TableCell key={column} alignRight>
-        {number(tokens[column])}
+        {missingRead && column === 'cacheRead' ? '—' : number(tokens[column])}
       </TableCell>
     ));
   const pageCount = data ? Math.max(1, Math.ceil(data.totalEvents / data.pageSize)) : 1;
@@ -271,6 +320,13 @@ function UsageContent({ scope }: { scope: Scope }) {
           </p>
           <p className={styles.note}>{t('auth_usage.accounting_note')}</p>
           <p className={styles.meta}>{t('auth_usage.cache_rate_note')}</p>
+          {data.totals.missingCacheReads > 0 && (
+            <p className={styles.warning} role="status">
+              {t('auth_usage.diagnosis.missingTotal', {
+                records: number(data.totals.missingCacheReads),
+              })}
+            </p>
+          )}
           {data.totals.uncertainEvents > 0 && (
             <p className={styles.warning} role="status">
               {t('auth_usage.uncertain', { count: data.totals.uncertainEvents })}
@@ -307,7 +363,16 @@ function UsageContent({ scope }: { scope: Scope }) {
                         {number(model.success)} / {number(model.failed)}
                       </TableCell>
                       <TableCell alignRight>{rate(model.successRate)}</TableCell>
-                      <TableCell alignRight>{rate(model.cacheHitRate)}</TableCell>
+                      <TableCell alignRight>
+                        {rate(model.cacheHitRate)}
+                        {model.missingCacheReads > 0 && (
+                          <small>
+                            {t('auth_usage.diagnosis.missingRows', {
+                              records: number(model.missingCacheReads),
+                            })}
+                          </small>
+                        )}
+                      </TableCell>
                       {tokenCells(model.tokens)}
                     </TableRow>
                   ))}
@@ -372,12 +437,12 @@ function UsageContent({ scope }: { scope: Scope }) {
                       <TableCell alignRight>{number(event.latencyMs)} ms</TableCell>
                       <TableCell alignRight>
                         {rate(
-                          event.tokens.input > 0
+                          event.tokens.input > 0 && event.cacheReadReport !== 'missing'
                             ? (event.tokens.cacheRead / event.tokens.input) * 100
                             : null
                         )}
                       </TableCell>
-                      {tokenCells(event.tokens)}
+                      {tokenCells(event.tokens, event.cacheReadReport === 'missing')}
                     </TableRow>
                   ))}
                 </TableBody>

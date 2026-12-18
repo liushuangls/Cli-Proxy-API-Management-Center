@@ -148,7 +148,7 @@
     color: var(--text-secondary);
   }
 
-  summary > span:last-child {
+  summary > span:not(:first-child) {
     display: block;
     color: var(--text-secondary);
   }

@@ -269,6 +269,45 @@ test('cache diagnostics distinguish prefix differences, drops, possible expiry a
   expect(() => render({ cache_diagnosis: { ...compare, source: 'invalid' } })).toThrow();
   expect(() => render({ cache_diagnosis: { ...compare, common_messages: -1 } })).toThrow();
   expect(() => render({ cache_diagnosis: { ...compare, previous_finished_at: 'bad' } })).toThrow();
+  expect(normalizeCredentialUsage(base).totals.missingCacheReads).toBe(0);
+  expect(
+    normalizeCredentialUsage({
+      ...base,
+      totals: { ...base.totals, missing_cache_reads: 1 },
+      models: [{ ...base.models[0], missing_cache_reads: 1 }],
+    }).models[0].missingCacheReads
+  ).toBe(1);
+  const missing = render({
+    cache_read_report: 'missing',
+    cache_diagnosis: {
+      ...compare,
+      thinking_changed: true,
+      previous_thinking_level: 'LOW',
+      thinking_level: 'HIGH',
+      generation_changed: true,
+      previous_read_missing: true,
+      previous_read: 0,
+    },
+  });
+  expect(missing).toContain(en.auth_usage.diagnosis.missing);
+  expect(missing).toContain('Thinking level LOW → HIGH');
+  expect(missing).toContain(en.auth_usage.diagnosis.generationChange);
+  expect(missing).toContain('Message 2 changed');
+  expect(missing).toContain('had no reported cache read count');
+  expect(missing).not.toContain(en.auth_usage.diagnosis.drop);
+  expect(missing).not.toContain(en.auth_usage.diagnosis.explicitZero);
+  expect(render({ cache_read_report: 'reported', cache_diagnosis: compare })).toContain(
+    en.auth_usage.diagnosis.explicitZero
+  );
+  const carried = render({ cache_read_report: 'carried', tokens: base.events[0].tokens });
+  expect(carried).toContain(en.auth_usage.diagnosis.carried);
+  expect(carried).toContain('40 cached tokens');
+  expect(carried).not.toContain(en.auth_usage.diagnosis.legacy);
+  expect(render({ cache_read_report: 'reported', tokens: base.events[0].tokens })).toContain(
+    en.auth_usage.diagnosis.reported
+  );
+  expect(() => render({ cache_read_report: 'bad' })).toThrow();
+  expect(() => render({ cache_diagnosis: { ...compare, thinking_level: 'private' } })).toThrow();
   expect(render({})).toContain(en.auth_usage.diagnosis.legacy);
   expect(render({ tokens: { ...event.tokens, cache_write: 0 } })).toContain(
     en.auth_usage.diagnosis.zero

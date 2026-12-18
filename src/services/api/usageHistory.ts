@@ -27,6 +27,7 @@ export type UsageStats = {
   cacheHitRate: number | null;
   additionalEvents: number;
   uncertainEvents: number;
+  missingCacheReads: number;
   tokens: UsageTokens;
 };
 
@@ -43,7 +44,14 @@ const reasons = [
   'same',
 ] as const;
 const comparisonSources = ['session', 'parent', 'similar'] as const;
+const readReports = ['missing', 'reported', 'carried'] as const;
+const thinkingLevels = ['MINIMAL', 'LOW', 'MEDIUM', 'HIGH'] as const;
 export type CacheDiagnosis = {
+  thinkingChanged?: boolean;
+  generationChanged?: boolean;
+  previousReadMissing?: boolean;
+  previousThinkingLevel?: (typeof thinkingLevels)[number];
+  thinkingLevel?: (typeof thinkingLevels)[number];
   source?: (typeof comparisonSources)[number];
   commonMessages?: number;
   previousFinishedAt?: string;
@@ -55,6 +63,7 @@ export type CacheDiagnosis = {
 };
 
 export type UsageEvent = {
+  cacheReadReport?: (typeof readReports)[number];
   cacheDiagnosis?: CacheDiagnosis;
   executionId: string;
   traceId: string;
@@ -98,17 +107,22 @@ const timestamp = (value: unknown): string => {
   return Number.isFinite(Date.parse(result)) ? result : invalid();
 };
 
+function optionalEnum<T extends string>(value: unknown, choices: readonly T[]): T | undefined {
+  if (value == null) return undefined;
+  return choices.find((option) => option === value) ?? invalid();
+}
+
 function normalizeDiagnosis(value: unknown): CacheDiagnosis | undefined {
   if (value == null) return undefined;
   const raw = record(value);
   const reason = reasons.find((code) => code === raw.reason);
   if (!reason) return invalid();
   const previousAt = raw.previous_at == null ? undefined : timestamp(raw.previous_at);
-  const source = comparisonSources.find((code) => code === raw.source);
+  const source = optionalEnum(raw.source, comparisonSources);
   const commonMessages = raw.common_messages == null ? undefined : count(raw.common_messages);
   const previousFinishedAt =
     raw.previous_finished_at == null ? undefined : timestamp(raw.previous_finished_at);
-  if (raw.source != null && (!source || !previousAt)) return invalid();
+  if (source && !previousAt) return invalid();
   if (
     previousFinishedAt &&
     (!previousAt || Date.parse(previousFinishedAt) < Date.parse(previousAt))
@@ -123,6 +137,11 @@ function normalizeDiagnosis(value: unknown): CacheDiagnosis | undefined {
     source,
     commonMessages,
     previousFinishedAt,
+    thinkingChanged: flag(raw.thinking_changed ?? false),
+    generationChanged: flag(raw.generation_changed ?? false),
+    previousReadMissing: flag(raw.previous_read_missing ?? false),
+    previousThinkingLevel: optionalEnum(raw.previous_thinking_level, thinkingLevels),
+    thinkingLevel: optionalEnum(raw.thinking_level, thinkingLevels),
     previousAt,
     previousRead,
     message,
@@ -161,6 +180,7 @@ const stats = (value: unknown): UsageStats => {
     cacheHitRate: null,
     additionalEvents: count(raw.additional_events),
     uncertainEvents: count(raw.uncertain_events),
+    missingCacheReads: count(raw.missing_cache_reads ?? 0),
     tokens: tokens(raw.tokens),
   };
   if (result.requests !== result.success + result.failed) invalid();
@@ -204,6 +224,7 @@ export function normalizeCredentialUsage(
     return {
       executionId: text(event.execution_id),
       cacheDiagnosis: normalizeDiagnosis(event.cache_diagnosis),
+      cacheReadReport: optionalEnum(event.cache_read_report, readReports),
       traceId: text(event.trace_id),
       timestamp: timestamp(event.timestamp),
       model: text(event.model),
