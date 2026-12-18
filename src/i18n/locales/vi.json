@@ -2289,6 +2289,9 @@
         "weightInteger": "Trọng số điều phối phải là số nguyên",
         "weightMax": "Trọng số điều phối không được vượt quá {{max}}"
       },
+      "claudeAuthField": "Trường xác thực",
+      "claudeAuthAuto": "Tự động (theo URL)",
+      "claudeAuthFieldHint": "Chế độ tự động dùng x-api-key cho Anthropic và Authorization: Bearer cho cổng trung gian. Lựa chọn thủ công ghi đè cả hai tiêu đề tùy chỉnh cho mọi khóa của kết nối này.",
       "fingerprintProfile": "Dấu vân tay yêu cầu",
       "fingerprintProfileDefault": "Mặc định (do phía gọi kiểm soát)",
       "fingerprintProfileClaudeCodeCli": "Claude Code CLI",

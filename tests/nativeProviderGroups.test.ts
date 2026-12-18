@@ -6,6 +6,7 @@ import {
   type NativeProviderFamily,
 } from '@/services/api/providers';
 import {
+  buildSharedSettings,
   buildSubmittedMember,
   memberFields,
   readMemberForm,
@@ -684,4 +685,50 @@ test('a partner bundle claims only representable protocols across native and com
     openai: [],
     claude: [{ config: config.claudeApiKeys![0] }],
   });
+});
+
+test('Claude connection auth selection round trips without rewriting members', async () => {
+  const b = backend('claude');
+  const initial = {
+    apiKey: '',
+    name: '',
+    baseUrl: '',
+    prefix: '',
+    proxyUrl: '',
+    disabled: false,
+    models: [],
+    headers: [],
+    excludedModelsText: '',
+  };
+  const shared = readSharedForm({}, initial);
+  const settings = buildSharedSettings('claude', {}, shared, {
+    ...shared,
+    name: 'gateway',
+    claudeAuthField: 'ANTHROPIC_API_KEY',
+  });
+  await providersApi.saveNativeConnection('claude', undefined, settings, []);
+  expect(b.groups()).toEqual([{ name: 'gateway', 'auth-field': 'ANTHROPIC_API_KEY', keys: [] }]);
+  const keys = [
+    { 'api-key': 'fixture', priority: 4 },
+    { 'api-key': 'second', future: true },
+  ];
+  const existing = backend('claude', [{ ...b.groups()[0], keys }]);
+  for (const field of ['ANTHROPIC_AUTH_TOKEN', ''] as const) {
+    const source = existing.source();
+    const form = readSharedForm(source.group, initial);
+    expect(form.claudeAuthField).toBe(field ? 'ANTHROPIC_API_KEY' : 'ANTHROPIC_AUTH_TOKEN');
+    const next = buildSharedSettings('claude', source.group, form, {
+      ...form,
+      claudeAuthField: field,
+    });
+    await providersApi.saveNativeConnection('claude', source, next, [
+      { originalKeyIndex: 0 },
+      { originalKeyIndex: 1 },
+    ]);
+    expect(existing.groups()[0]).toEqual({
+      name: 'gateway',
+      keys,
+      ...(field && { 'auth-field': field }),
+    });
+  }
 });

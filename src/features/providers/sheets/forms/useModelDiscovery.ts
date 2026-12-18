@@ -1,3 +1,4 @@
+import type { ClaudeAuthField } from '@/services/api/claudeAuth';
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { modelsApi } from '@/services/api';
 import { buildHeaderObject } from '@/utils/headers';
@@ -30,6 +31,7 @@ export interface UseModelDiscoveryArgs {
   apiKey?: string;
   fallbackApiKey?: string;
   authIndex?: string;
+  claudeAuthField?: ClaudeAuthField;
 }
 
 export interface UseModelDiscoveryResult {
@@ -75,6 +77,7 @@ export function useModelDiscovery(args: UseModelDiscoveryArgs): UseModelDiscover
     apiKey,
     fallbackApiKey,
     authIndex,
+    claudeAuthField,
   } = args;
 
   const available = isModelDiscoveryBrand(brand);
@@ -132,7 +135,8 @@ export function useModelDiscovery(args: UseModelDiscoveryArgs): UseModelDiscover
             key,
             baseHeaders,
             transport.authIndex,
-            transport.proxyUrl
+            transport.proxyUrl,
+            claudeAuthField
           );
         } else if (brand === 'openaiCompatibility') {
           try {
@@ -172,6 +176,7 @@ export function useModelDiscovery(args: UseModelDiscoveryArgs): UseModelDiscover
     apiKey,
     apiKeyEntries,
     authIndex,
+    claudeAuthField,
     baseUrl,
     brand,
     fallbackApiKey,
@@ -195,6 +200,7 @@ export function useModelDiscovery(args: UseModelDiscoveryArgs): UseModelDiscover
         apiKey,
         fallbackApiKey,
         authIndex,
+        claudeAuthField,
         formHeaders.map(({ key, value }) => [key, value]),
         apiKeyEntries?.map((e) => [
           e.apiKey,
@@ -212,6 +218,7 @@ export function useModelDiscovery(args: UseModelDiscoveryArgs): UseModelDiscover
       apiKey,
       fallbackApiKey,
       authIndex,
+      claudeAuthField,
       formHeaders,
       apiKeyEntries,
     ]

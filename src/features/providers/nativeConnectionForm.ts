@@ -143,6 +143,7 @@ export function readSharedForm(
     ...defaults,
     name: shared.name,
     baseUrl: shared.baseUrl,
+    claudeAuthField: shared.claudeAuthField,
     prefix: shared.prefix,
     proxyUrl: shared.proxyUrl,
     priority: shared.priority ? Number(shared.priority) : undefined,
@@ -171,6 +172,8 @@ export function buildSharedSettings(
   const draft = readNativeGroupSettings(group);
   for (const field of ['name', 'baseUrl', 'prefix', 'proxyUrl'] as const)
     draft[field] = form[field];
+  if (form.claudeAuthField !== initial.claudeAuthField)
+    draft.claudeAuthField = form.claudeAuthField ?? '';
   if (form.priority !== initial.priority) draft.priority = String(form.priority ?? '');
   if (form.headers !== initial.headers)
     draft.headers = JSON.stringify(

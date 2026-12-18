@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, spyOn } from 'bun:test';
 import axios from 'axios';
 import { apiClient } from '../src/services/api/client';
 import { REQUEST_TIMEOUT_MS } from '../src/utils/constants';
+import { buildClaudeProbeHeaders } from '@/services/api/claudeAuth';
 import { modelsApi } from '../src/services/api/models';
 
 const originalPost = apiClient.post;
@@ -157,4 +158,46 @@ describe('model discovery explicit proxy', () => {
       expect(post).toHaveBeenCalledTimes(3);
     });
   }
+});
+
+describe('Claude provider authentication', () => {
+  const relay = 'https://gateway.invalid/v1/messages';
+  const official = 'https://api.anthropic.com:443/v1/messages';
+  it('follows the server URL rules in automatic mode', () => {
+    expect(buildClaudeProbeHeaders(official, {}, 'fixture')).toHaveProperty('x-api-key', 'fixture');
+    for (const url of [
+      relay,
+      'https://api.anthropic.com.invalid/',
+      'https://api.anthropic.com:8443/',
+    ]) {
+      expect(buildClaudeProbeHeaders(url, {}, 'fixture')).toHaveProperty(
+        'Authorization',
+        'Bearer fixture'
+      );
+    }
+  });
+  it('uses the saved token for model discovery and drops conflicting headers', async () => {
+    const post = spyOn(apiClient, 'post').mockResolvedValue(response);
+    const custom = { 'X-API-Key': 'old', authorization: 'stale', 'X-Extra': 'kept' };
+    for (const mode of ['ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN'] as const) {
+      await modelsApi.fetchClaudeModelsViaApiCall(
+        relay,
+        undefined,
+        custom,
+        'saved',
+        undefined,
+        mode
+      );
+      const header = {
+        'X-Extra': 'kept',
+        'anthropic-version': '2023-06-01',
+        ...(mode === 'ANTHROPIC_API_KEY'
+          ? { 'x-api-key': '$TOKEN$' }
+          : { Authorization: 'Bearer $TOKEN$' }),
+      };
+      expect((post.mock.calls.at(-1)?.[1] as { header: unknown }).header).toEqual(header);
+      expect(buildClaudeProbeHeaders(official, custom, undefined, 'saved', mode)).toEqual(header);
+    }
+    expect(custom.authorization).toBe('stale');
+  });
 });

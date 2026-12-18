@@ -1,3 +1,4 @@
+import { buildClaudeProbeHeaders, type ClaudeAuthField } from '@/services/api/claudeAuth';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ApiCallRequest } from '@/services/api/apiCall';
 import { apiCallApi, getApiCallErrorMessage } from '@/services/api';
@@ -17,7 +18,6 @@ import { resolveProbeTransport } from './probeTransport';
 import { guardConfigConnection } from '@/services/api/configValue';
 
 const DEFAULT_TIMEOUT_MS = 30_000;
-const DEFAULT_ANTHROPIC_VERSION = '2023-06-01';
 
 export type ConnectivityState = 'idle' | 'loading' | 'success' | 'error';
 
@@ -68,13 +68,6 @@ const resolveModelConfig = (model: string, models: ModelEntryInput[]) => {
   );
 };
 
-const resolveBearerToken = (headers: Record<string, string>): string => {
-  const auth = Object.entries(headers).find(([k]) => k.toLowerCase() === 'authorization')?.[1];
-  if (!auth) return '';
-  const match = String(auth).match(/^Bearer\s+(.+)$/i);
-  return match ? match[1].trim() : '';
-};
-
 export interface UseConnectivityTestArgs {
   brand: ProviderBrand;
   baseUrl: string;
@@ -87,6 +80,7 @@ export interface UseConnectivityTestArgs {
   apiKey?: string;
   fallbackApiKey?: string;
   authIndex?: string;
+  claudeAuthField?: ClaudeAuthField;
 }
 
 export interface ConnectivityErrorMessages {
@@ -145,6 +139,7 @@ export function useConnectivityTest(
     apiKey,
     fallbackApiKey,
     authIndex,
+    claudeAuthField,
   } = args;
 
   const entriesCount = apiKeyEntries?.length ?? 0;
@@ -203,10 +198,21 @@ export function useConnectivityTest(
       apiKey ?? '',
       fallbackApiKey ?? '',
       authIndex ?? '',
+      claudeAuthField ?? '',
       h,
       m,
     ].join('||');
-  }, [apiKey, authIndex, baseUrl, proxyUrl, fallbackApiKey, testModel, formHeaders, models]);
+  }, [
+    apiKey,
+    authIndex,
+    claudeAuthField,
+    baseUrl,
+    proxyUrl,
+    fallbackApiKey,
+    testModel,
+    formHeaders,
+    models,
+  ]);
 
   const lastSignatureRef = useRef(signature);
   useEffect(() => {
@@ -529,30 +535,17 @@ export function useConnectivityTest(
       return;
     }
 
-    const customHeaders = buildHeaderObject(formHeaders);
-    const explicitKey = (apiKey ?? '').trim();
-    const persistedKey = (fallbackApiKey ?? '').trim();
-    const headerKey = resolveBearerToken(customHeaders);
-    const hasApiKeyHeader = hasHeader(customHeaders, 'x-api-key');
-    const resolvedKey = explicitKey || persistedKey || headerKey;
-    const resolvedAuthIndex = (authIndex ?? '').trim() || undefined;
-
-    if (!resolvedKey && !hasApiKeyHeader && !resolvedAuthIndex) {
+    const resolvedAuthIndex = authIndex?.trim() || undefined;
+    const headerObj = buildClaudeProbeHeaders(
+      endpoint,
+      { 'Content-Type': 'application/json', ...buildHeaderObject(formHeaders) },
+      apiKey?.trim() || fallbackApiKey,
+      resolvedAuthIndex,
+      claudeAuthField
+    );
+    if (!hasHeader(headerObj, 'authorization') && !hasHeader(headerObj, 'x-api-key')) {
       setClaudeStatus({ state: 'error', message: messages.apiKeyRequired });
       return;
-    }
-
-    const headerObj: Record<string, string> = {
-      'Content-Type': 'application/json',
-      ...customHeaders,
-    };
-    if (!hasHeader(headerObj, 'anthropic-version')) {
-      headerObj['anthropic-version'] = DEFAULT_ANTHROPIC_VERSION;
-    }
-    if (!hasApiKeyHeader && resolvedKey) {
-      headerObj['x-api-key'] = resolvedKey;
-    } else if (!hasApiKeyHeader && resolvedAuthIndex) {
-      headerObj['x-api-key'] = '$TOKEN$';
     }
 
     setClaudeStatus({ state: 'loading', message: '' });
@@ -573,11 +566,13 @@ export function useConnectivityTest(
         },
         savedProxyUrl
       );
+      if (signature !== lastSignatureRef.current) return;
       if (result.statusCode < 200 || result.statusCode >= 300) {
         throw new Error(getApiCallErrorMessage(result));
       }
       setClaudeStatus({ state: 'success', message: '' });
     } catch (err) {
+      if (signature !== lastSignatureRef.current) return;
       setClaudeStatus({
         state: 'error',
         message: requestFailureMessage(err, messages),
@@ -588,6 +583,8 @@ export function useConnectivityTest(
   }, [
     apiKey,
     authIndex,
+    claudeAuthField,
+    signature,
     baseUrl,
     brand,
     fallbackApiKey,

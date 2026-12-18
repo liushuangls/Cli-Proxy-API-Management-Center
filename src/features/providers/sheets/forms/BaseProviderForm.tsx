@@ -19,6 +19,7 @@ import {
   IconSlidersHorizontal,
   IconX,
 } from '@/components/ui/icons';
+import { claudeAuthFields, readClaudeAuthField } from '@/services/api/claudeAuth';
 import { Select } from '@/components/ui/Select';
 import {
   DISABLE_ALL_RULE,
@@ -286,6 +287,7 @@ interface ProviderFieldsProps {
   probeModels?: ProviderEntryFormInput['models'];
   probeApiKey?: string;
   probeBaseUrl?: string;
+  probeClaudeAuthField?: ProviderEntryFormInput['claudeAuthField'];
   probeProxyUrl?: string;
   probeHeaders?: ProviderEntryFormInput['headers'];
 }
@@ -345,6 +347,7 @@ function ProviderFields({
   probeModels = form.models,
   probeApiKey,
   probeBaseUrl,
+  probeClaudeAuthField = form.claudeAuthField,
   probeProxyUrl,
   probeHeaders,
 }: ProviderFieldsProps) {
@@ -378,6 +381,7 @@ function ProviderFields({
     {
       brand,
       baseUrl: probeBaseUrl ?? form.baseUrl,
+      claudeAuthField: probeClaudeAuthField,
       proxyUrl: probeProxyUrl ?? form.proxyUrl,
       savedProxyUrl: resource?.proxyUrl ?? undefined,
       testModel: form.testModel,
@@ -392,6 +396,7 @@ function ProviderFields({
   );
 
   const discovery = useModelDiscovery({
+    claudeAuthField: probeClaudeAuthField,
     brand,
     baseUrl: probeBaseUrl ?? form.baseUrl,
     proxyUrl: probeProxyUrl ?? form.proxyUrl,
@@ -611,6 +616,31 @@ function ProviderFields({
               placeholder="https://api.example.com"
               aria-required={descriptor.baseUrlRequired || undefined}
               disabled={mutating}
+            />
+          </div>
+        ) : null}
+
+        {scope === 'shared' && isClaudeLikeBrand(brand) ? (
+          <div className={styles.field}>
+            <FieldLabel
+              className={styles.labelLine}
+              labelClassName={styles.label}
+              id={`${fid}-auth-field-label`}
+              label={t('providersPage.form.claudeAuthField')}
+              hint={t('providersPage.form.claudeAuthFieldHint')}
+              hintId={`${fid}-auth-field-hint`}
+            />
+            <Select
+              id={`${fid}-auth-field`}
+              value={form.claudeAuthField ?? ''}
+              options={[
+                { value: '', label: t('providersPage.form.claudeAuthAuto') },
+                ...claudeAuthFields.map((value) => ({ value, label: value })),
+              ]}
+              onChange={(value) => updateField('claudeAuthField', readClaudeAuthField(value))}
+              disabled={mutating}
+              ariaLabelledBy={`${fid}-auth-field-label`}
+              ariaDescribedBy={`${fid}-auth-field-hint`}
             />
           </div>
         ) : null}
@@ -1303,6 +1333,7 @@ function MemberRow({
               resource={row.resource}
               form={row.input}
               probeBaseUrl={shared.baseUrl}
+              probeClaudeAuthField={shared.claudeAuthField}
               {...memberProbeSettings(shared, row)}
               setForm={update}
               mode={row.resource ? 'edit' : 'create'}

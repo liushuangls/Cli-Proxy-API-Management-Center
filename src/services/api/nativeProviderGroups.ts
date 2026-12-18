@@ -17,6 +17,7 @@ export type MemberModes = Record<MemberField, MemberMode>;
 const groupFields = [
   'name',
   'base-url',
+  'auth-field',
   'priority',
   'prefix',
   'proxy-url',

@@ -8,6 +8,7 @@ import type {
   ProviderKeyConfig,
   ProviderSource,
 } from '@/types';
+import type { ClaudeAuthField } from '@/services/api/claudeAuth';
 import type { MemberModes } from '@/services/api/nativeProviderGroups';
 import type { ThinkingLevel } from './thinkingLevels';
 import type { RuntimePolicyDraft } from './runtimePolicy';
@@ -241,6 +242,7 @@ export interface ProviderEntryFormInput extends ProviderBehaviorOptions, NativeK
   websockets?: boolean;
   /** Claude 专属 */
   cloak?: CloakInput;
+  claudeAuthField?: ClaudeAuthField;
   fingerprintProfile?: string;
   /** Temporary selection for connectivity tests only; never persisted in backend config. */
   testModel?: string;

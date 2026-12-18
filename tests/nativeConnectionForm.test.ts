@@ -55,6 +55,9 @@ test('all native credentials are blank password inputs within the same shared se
   expect(html).toContain('value="Fixture connection"');
   expect(html).toContain('value="https://example.invalid"');
   expect(html).toContain(en.providersPage.form.addApiKeyEntry);
+  expect(html).toContain(en.providersPage.form.claudeAuthField);
+  expect(html).toContain(en.providersPage.form.claudeAuthAuto);
+  expect(html.match(/id="[^"]+-auth-field"/g)).toHaveLength(1);
   for (const [index, key] of group.keys.entries()) {
     expect(html).toContain(`aria-label="Delete Key #${index + 1}"`);
     expect(html).not.toContain(key['api-key']);

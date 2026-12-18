@@ -1,3 +1,4 @@
+import { readClaudeAuthField } from '@/services/api/claudeAuth';
 import type { NativeProviderFamily } from '@/services/api/providers';
 import { normalizeModelAliases } from '@/services/api/transformers';
 import { serializeModelOptions } from '@/services/api/providerModels';
@@ -30,6 +31,7 @@ export function readNativeGroupSettings(group: Group) {
   return {
     name: text(group.name),
     baseUrl: text(group['base-url']),
+    claudeAuthField: readClaudeAuthField(group['auth-field']),
     prefix: text(group.prefix),
     proxyUrl: text(group['proxy-url']),
     priority: text(group.priority),
@@ -92,6 +94,8 @@ export function buildNativeGroupSettings(
   ] as const) {
     if (draft[field] !== initial[field]) set(out, wire, draft[field].trim() || undefined);
   }
+  if (family === 'claude' && draft.claudeAuthField !== initial.claudeAuthField)
+    set(out, 'auth-field', draft.claudeAuthField || undefined);
   if (draft.priority !== initial.priority)
     set(out, 'priority', integer(draft.priority, 'plugin_management.invalid_priority'));
   if (draft.headers !== initial.headers) {
