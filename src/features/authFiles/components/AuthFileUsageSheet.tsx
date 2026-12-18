@@ -223,10 +223,10 @@ function UsageContent({ scope }: { scope: Scope }) {
       {t(`auth_usage.${column}`)}
     </TableHead>
   ));
-  const tokenCells = (tokens: UsageTokens, missingRead = false) =>
+  const tokenCells = (tokens: UsageTokens) =>
     tokenColumns.map((column) => (
       <TableCell key={column} alignRight>
-        {missingRead && column === 'cacheRead' ? '—' : number(tokens[column])}
+        {number(tokens[column])}
       </TableCell>
     ));
   const pageCount = data ? Math.max(1, Math.ceil(data.totalEvents / data.pageSize)) : 1;
@@ -321,7 +321,7 @@ function UsageContent({ scope }: { scope: Scope }) {
           <p className={styles.note}>{t('auth_usage.accounting_note')}</p>
           <p className={styles.meta}>{t('auth_usage.cache_rate_note')}</p>
           {data.totals.missingCacheReads > 0 && (
-            <p className={styles.warning} role="status">
+            <p className={styles.meta} role="status">
               {t('auth_usage.diagnosis.missingTotal', {
                 records: number(data.totals.missingCacheReads),
               })}
@@ -437,12 +437,12 @@ function UsageContent({ scope }: { scope: Scope }) {
                       <TableCell alignRight>{number(event.latencyMs)} ms</TableCell>
                       <TableCell alignRight>
                         {rate(
-                          event.tokens.input > 0 && event.cacheReadReport !== 'missing'
+                          event.tokens.input > 0
                             ? (event.tokens.cacheRead / event.tokens.input) * 100
                             : null
                         )}
                       </TableCell>
-                      {tokenCells(event.tokens, event.cacheReadReport === 'missing')}
+                      {tokenCells(event.tokens)}
                     </TableRow>
                   ))}
                 </TableBody>

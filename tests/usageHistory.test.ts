@@ -290,6 +290,9 @@ test('cache diagnostics distinguish prefix differences, drops, possible expiry a
     },
   });
   expect(missing).toContain(en.auth_usage.diagnosis.missing);
+  expect(missing).toContain(en.auth_usage.diagnosis.missingHint);
+  expect(missing).toContain('counted as 0');
+  expect(missing).not.toContain('unknown value');
   expect(missing).toContain('Thinking level LOW → HIGH');
   expect(missing).toContain(en.auth_usage.diagnosis.generationChange);
   expect(missing).toContain('Message 2 changed');
@@ -328,3 +331,95 @@ test('cache diagnostics distinguish prefix differences, drops, possible expiry a
   expect(() => render({ cache_diagnosis: { ...compare, message: 0 } })).toThrow();
   expect(() => render({ cache_diagnosis: { ...compare, previous_at: 'invalid' } })).toThrow();
 });
+
+const origin = process.env.SYSTEM_TEST_ORIGIN;
+const playwright = process.env.SYSTEM_TEST_PLAYWRIGHT;
+
+test.skipIf(!origin || !playwright)(
+  'Gemini omitted and explicit zero reads show 0% with distinct labels, while earlier reads survive',
+  async () => {
+    const { chromium } = await import(playwright!);
+    const browser = await chromium.launch({ channel: 'chrome' });
+    try {
+      const page = await browser.newPage({ locale: 'en-US', reducedMotion: 'reduce' });
+      page.setDefaultTimeout(7000);
+      const base = fixture();
+      const totals = {
+        ...base.totals,
+        requests: 3,
+        success: 3,
+        failed: 0,
+        success_rate: 100,
+        cache_hit_rate: 10,
+        missing_cache_reads: 1,
+        tokens: {
+          ...base.totals.tokens,
+          input: 300,
+          output: 150,
+          cache_read: 30,
+          cache_write: 0,
+          reasoning: 60,
+          total: 450,
+        },
+      };
+      const events = ['missing', 'reported', 'carried'].map((report, i) => ({
+        ...base.events[0],
+        execution_id: report,
+        model: 'gemini-4-carbon',
+        failed: false,
+        status_code: 200,
+        error_code: '',
+        cache_read_report: report,
+        cache_diagnosis: i === 2 ? undefined : { reason: 'first', previous_read: 0 },
+        tokens: { ...base.events[0].tokens, cache_read: i === 2 ? 30 : 0, cache_write: 0 },
+      }));
+      const history = {
+        ...base,
+        totals,
+        models: [{ model: 'gemini-4-carbon', ...totals }],
+        events,
+        total_events: 3,
+      };
+      await page.route(
+        '**/v8/management/**',
+        (route: { request(): { url(): string }; fulfill(options: object): Promise<void> }) => {
+          const path = new URL(route.request().url()).pathname;
+          if (path.endsWith('/usage/credentials')) return route.fulfill({ json: history });
+          if (path.endsWith('/credentials'))
+            return route.fulfill({
+              json: {
+                files: [
+                  {
+                    name: 'Vertex-Fixture.json',
+                    auth_index: base.auth_index,
+                    type: 'vertex',
+                    status: 'active',
+                  },
+                ],
+              },
+            });
+          return route.fulfill({ json: {} });
+        }
+      );
+      await page.goto(`${origin}/#/auth-files`);
+      await page.locator('input[type=password]').first().fill('fixture');
+      await page.getByRole('button', { name: 'Login', exact: true }).click();
+      await page.getByRole('button', { name: /View usage for Vertex-Fixture/ }).click();
+      const rows = page.getByRole('table', { name: en.auth_usage.events }).locator('tbody tr');
+      await rows.first().waitFor();
+      for (const [i, label, rate, read] of [
+        [0, en.auth_usage.diagnosis.missing, '0%', '0'],
+        [1, en.auth_usage.diagnosis.explicitZero, '0%', '0'],
+        [2, en.auth_usage.diagnosis.carried, '30%', '30'],
+      ] as const) {
+        const cells = await rows.nth(i).getByRole('cell').allInnerTexts();
+        expect(cells[3]).toContain(label);
+        expect(cells[5]).toBe(rate);
+        expect(cells[8]).toBe(read);
+      }
+    } finally {
+      await browser.close();
+    }
+  },
+  30_000
+);
