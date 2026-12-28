@@ -1190,6 +1190,21 @@
       "no_changes": "未检测到变更"
     },
     "visual": {
+      "concurrency": {
+        "title": "并发限制",
+        "hint": "0 表示不限。超过上限立即返回 HTTP 429。流式请求持续占用名额，直到结束或取消。",
+        "scope": "适用范围",
+        "limit": "并发上限",
+        "global": "全局",
+        "perFile": "每个认证文件",
+        "perProvider": "每个 AI 供应商",
+        "overrides": "单独设置",
+        "overrideHint": "同一供应商连接下的所有密钥共用名额。单独设置会覆盖对应的默认值，仍受全局上限约束。",
+        "addFile": "选择认证文件",
+        "addProvider": "选择 AI 供应商",
+        "reset": "恢复默认",
+        "failed": "认证文件加载失败，请收起后重新展开。"
+      },
       "serverExtras": {
         "serverId": {
           "label": "部署 ID",
@@ -1647,6 +1662,7 @@
         "port_range": "请输入 1 到 65535 之间的有效端口",
         "integer": "请输入整数",
         "unsafe_integer_use_source": "该整数超出可视化编辑器可精确处理的范围，请在 YAML 源码模式中编辑此设置。",
+        "invalid_concurrency": "请输入 0 到 1000000 之间的整数。",
         "non_negative_integer": "请输入非负整数",
         "integer_range_1_3600": "请输入 1 到 3600 之间的整数",
         "payload_invalid_number": "请输入有效数字",

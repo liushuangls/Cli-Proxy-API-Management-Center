@@ -46,6 +46,11 @@ import {
   validateVisualServer,
 } from '@/features/config/visualConfigServer';
 import { assertPortable, prepareParents } from '@/features/config/visualYamlStructure';
+import {
+  readConcurrency,
+  validConcurrency,
+  writeConcurrency,
+} from '@/features/config/requestConcurrency';
 import { readConfigBoolean } from '@/features/config/visualConfigBoolean';
 
 function asRecord(value: unknown): Record<string, unknown> | null {
@@ -330,6 +335,9 @@ export function getVisualConfigValidationErrors(
     errorLogsMaxFiles: getNonNegativeIntegerError(values.errorLogsMaxFiles),
     logsMaxTotalSizeMb: getNonNegativeIntegerError(values.logsMaxTotalSizeMb),
     redisUsageQueueRetentionSeconds: getRedisRetentionError(values.redisUsageQueueRetentionSeconds),
+    requestConcurrency: validConcurrency(values.requestConcurrency)
+      ? undefined
+      : 'invalid_concurrency',
     requestRetry: getNonNegativeIntegerError(values.requestRetry),
     maxRetryCredentials: getIntegerError(values.maxRetryCredentials),
     maxRetryInterval: getIntegerError(values.maxRetryInterval),
@@ -1694,6 +1702,13 @@ function getNextDirtyFields(
       areStringArraysEqual(nextValues.pluginStoreSources, baselineValues.pluginStoreSources)
     );
   }
+  if (patch.requestConcurrency) {
+    updateDirty(
+      'requestConcurrency',
+      JSON.stringify(nextValues.requestConcurrency) ===
+        JSON.stringify(baselineValues.requestConcurrency)
+    );
+  }
   if (Object.prototype.hasOwnProperty.call(patch, 'antigravitySensitiveWords')) {
     updateDirty(
       'antigravitySensitiveWords',
@@ -1920,6 +1935,7 @@ function parseVisualValuesFromYaml(yamlContent: string): VisualConfigValues {
     proxyUrl: typeof v8Requests?.['proxy-url'] === 'string' ? v8Requests?.['proxy-url'] : '',
     forceModelPrefix: readConfigBoolean(v8Routing?.['force-model-prefix'], false),
     passthroughHeaders: readConfigBoolean(v8Requests?.['passthrough-headers'], false),
+    requestConcurrency: readConcurrency(parsed),
     requestRetry: String(v8RoutingRetry?.['request-retry'] ?? ''),
     maxRetryCredentials: String(v8RoutingRetry?.['max-retry-credentials'] ?? ''),
     maxRetryInterval: String(v8RoutingRetry?.['max-retry-interval'] ?? ''),
@@ -2304,6 +2320,9 @@ export function useVisualConfig() {
         }
         if (dirtyFields.has('passthroughHeaders')) {
           setBooleanInDoc(doc, ['requests', 'passthrough-headers'], values.passthroughHeaders);
+        }
+        if (dirtyFields.has('requestConcurrency')) {
+          writeConcurrency(doc, baselineValues.requestConcurrency, values.requestConcurrency);
         }
         if (dirtyFields.has('requestRetry')) {
           setIntFromStringInDoc(doc, ['routing', 'retry', 'request-retry'], values.requestRetry);

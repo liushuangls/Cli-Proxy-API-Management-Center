@@ -42,6 +42,7 @@ export type VisualConfigFieldPath =
   | 'errorLogsMaxFiles'
   | 'logsMaxTotalSizeMb'
   | 'redisUsageQueueRetentionSeconds'
+  | 'requestConcurrency'
   | 'requestRetry'
   | 'maxRetryCredentials'
   | 'maxRetryInterval'
@@ -51,6 +52,7 @@ export type VisualConfigFieldPath =
   | 'streaming.nonstreamKeepaliveInterval';
 
 export type VisualConfigValidationErrorCode =
+  | 'invalid_concurrency'
   | 'invalid_catalog_source'
   | 'invalid_server_id'
   | 'invalid_oauth_error_rules'
@@ -147,6 +149,14 @@ export type PluginStoreAuthRule = {
 };
 
 /** UI draft keys; YAML persistence uses the v8 tree, not these flattened names. */
+export type RequestConcurrency = {
+  global: string;
+  perFile: string;
+  perProvider: string;
+  files: { name: string; limit: string }[];
+  providers: { family: string; index: number; name: string; limit?: string }[];
+};
+
 export type VisualConfigValues = {
   oauthErrorRules: OAuthChannelRules[];
   serverId: string;
@@ -221,6 +231,7 @@ export type VisualConfigValues = {
   proxyUrl: string;
   forceModelPrefix: boolean;
   passthroughHeaders: boolean;
+  requestConcurrency: RequestConcurrency;
   requestRetry: string;
   maxRetryCredentials: string;
   maxRetryInterval: string;
@@ -340,6 +351,13 @@ export const DEFAULT_VISUAL_VALUES: VisualConfigValues = {
   proxyUrl: '',
   forceModelPrefix: false,
   passthroughHeaders: false,
+  requestConcurrency: {
+    global: '0',
+    perFile: '0',
+    perProvider: '0',
+    files: [],
+    providers: [],
+  },
   requestRetry: '',
   maxRetryCredentials: '',
   maxRetryInterval: '',

@@ -1190,6 +1190,21 @@
       "no_changes": "未偵測到變更"
     },
     "visual": {
+      "concurrency": {
+        "title": "並行限制",
+        "hint": "0 表示不限。超過上限立即回傳 HTTP 429。串流請求會佔用名額直到結束或取消。",
+        "scope": "適用範圍",
+        "limit": "並行上限",
+        "global": "全域",
+        "perFile": "每個驗證檔案",
+        "perProvider": "每個 AI 供應商",
+        "overrides": "個別設定",
+        "overrideHint": "同一供應商連線的所有金鑰共用名額。個別設定會覆蓋對應的預設值，仍受全域上限約束。",
+        "addFile": "選擇驗證檔案",
+        "addProvider": "選擇 AI 供應商",
+        "reset": "恢復預設",
+        "failed": "驗證檔案載入失敗，請收合後重新展開。"
+      },
       "serverExtras": {
         "serverId": {
           "label": "部署 ID",
@@ -1647,6 +1662,7 @@
         "port_range": "請輸入 1 到 65535 之間的有效連接埠",
         "integer": "請輸入整數",
         "unsafe_integer_use_source": "此整數超出視覺化編輯器可精確處理的範圍，請在 YAML 原始碼模式中編輯此設定。",
+        "invalid_concurrency": "請輸入 0 到 1000000 之間的整數。",
         "non_negative_integer": "請輸入非負整數",
         "integer_range_1_3600": "請輸入 1 到 3600 之間的整數",
         "payload_invalid_number": "請輸入有效數字",

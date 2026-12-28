@@ -1197,6 +1197,21 @@
       "no_changes": "No changes detected"
     },
     "visual": {
+      "concurrency": {
+        "title": "Concurrency limits",
+        "hint": "0 allows unlimited requests. Excess requests immediately return HTTP 429. Streams hold a slot until completion or cancellation.",
+        "scope": "Scope",
+        "limit": "Limit",
+        "global": "Global",
+        "perFile": "Per auth file",
+        "perProvider": "Per AI provider",
+        "overrides": "Individual limits",
+        "overrideHint": "All keys in a provider connection share its slots. Individual limits override the corresponding default. The global limit still applies.",
+        "addFile": "Select an auth file",
+        "addProvider": "Select an AI provider",
+        "reset": "Reset to default",
+        "failed": "Could not load auth files. Collapse and reopen to retry."
+      },
       "serverExtras": {
         "serverId": {
           "label": "Deployment ID",
@@ -1654,6 +1669,7 @@
         "port_range": "Enter a valid port between 1 and 65535",
         "integer": "Enter a whole number",
         "unsafe_integer_use_source": "This whole number is outside the range the visual editor can keep exactly. Edit this setting in YAML source mode.",
+        "invalid_concurrency": "Enter a whole number between 0 and 1000000.",
         "non_negative_integer": "Enter a non-negative whole number",
         "integer_range_1_3600": "Enter a whole number between 1 and 3600",
         "payload_invalid_number": "Enter a valid number",

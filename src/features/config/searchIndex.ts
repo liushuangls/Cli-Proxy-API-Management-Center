@@ -422,6 +422,14 @@ export const CONFIG_FIELD_SEARCH_INDEX: ConfigFieldSearchEntry[] = [
     yamlKeys: ['requests', 'proxy-url'],
   },
   {
+    fieldId: 'requestConcurrency',
+    sectionId: 'network',
+    labelKey: L('concurrency.title'),
+    hintKey: L('concurrency.hint'),
+    yamlKeys: ['requests', 'concurrency', 'global', 'per-file', 'per-provider', 'files'],
+    keywords: ['429', 'concurrency'],
+  },
+  {
     fieldId: 'requestRetry',
     sectionId: 'network',
     labelKey: L('sections.network.request_retry'),

@@ -1197,6 +1197,21 @@
       "no_changes": "Değişiklik Algılanmadı"
     },
     "visual": {
+      "concurrency": {
+        "title": "Eşzamanlı istek sınırları",
+        "hint": "0 sınırsızdır. Sınır aşıldığında hemen HTTP 429 döner. Akışlar bitene veya iptal edilene kadar yer tutar.",
+        "scope": "Kapsam",
+        "limit": "Sınır",
+        "global": "Genel",
+        "perFile": "Kimlik dosyası başına",
+        "perProvider": "Yapay zekâ sağlayıcısı başına",
+        "overrides": "Özel sınırlar",
+        "overrideHint": "Bir bağlantıdaki tüm anahtarlar sınırı paylaşır. Özel sınırlar ilgili varsayılanın yerine geçer. Genel sınır uygulanmaya devam eder.",
+        "addFile": "Kimlik dosyası seç",
+        "addProvider": "Sağlayıcı seç",
+        "reset": "Varsayılana dön",
+        "failed": "Kimlik dosyaları yüklenemedi. Daraltıp yeniden açın."
+      },
       "serverExtras": {
         "serverId": {
           "label": "Dağıtım kimliği",
@@ -1654,6 +1669,7 @@
         "port_range": "1 ile 65535 Arasında Geçerli Bir Bağlantı Noktası Gir",
         "integer": "Bir Tam Sayı Gir",
         "unsafe_integer_use_source": "Bu Tam Sayı Görsel Düzenleyicinin Tam Olarak İşleyebileceği Aralığı Aşıyor. Bu Ayarı YAML Kaynak Modunda Düzenle.",
+        "invalid_concurrency": "0 ile 1000000 arasında bir tam sayı girin.",
         "non_negative_integer": "Negatif Olmayan Bir Tam Sayı Gir",
         "integer_range_1_3600": "1 ile 3600 Arasında Bir Tam Sayı Gir",
         "payload_invalid_number": "Geçerli Bir Sayı Gir",

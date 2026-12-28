@@ -12,6 +12,7 @@ import {
 } from '../fields/FieldPrimitives';
 import { ProxyUrlField } from '../fields/sharedFields';
 import { getValidationMessage } from '../blocks/shared';
+import { ConcurrencyEditor } from '../blocks/ConcurrencyEditor';
 import { StringListEditor } from '../blocks/StringListEditor';
 
 const Icon = CONFIG_TAB_ICONS.network;
@@ -95,6 +96,18 @@ export function SectionNetwork({
     >
       <SettingList>
         <ProxyUrlField values={values} disabled={disabled} onChange={onChange} wide />
+        <BlockSetting
+          fieldId="requestConcurrency"
+          label={t('config_management.visual.concurrency.title')}
+          description={t('config_management.visual.concurrency.hint')}
+          error={getValidationMessage(t, validationErrors?.requestConcurrency)}
+        >
+          <ConcurrencyEditor
+            value={values.requestConcurrency}
+            disabled={disabled}
+            onChange={(requestConcurrency) => onChange({ requestConcurrency })}
+          />
+        </BlockSetting>
         <TextSetting
           fieldId="requestRetry"
           size="sm"

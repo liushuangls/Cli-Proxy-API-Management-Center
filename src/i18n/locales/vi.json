@@ -1136,6 +1136,21 @@
       "no_changes": "Không phát hiện thay đổi"
     },
     "visual": {
+      "concurrency": {
+        "title": "Giới hạn đồng thời",
+        "hint": "0 là không giới hạn. Yêu cầu vượt hạn mức nhận ngay HTTP 429. Luồng giữ chỗ đến khi kết thúc hoặc bị hủy.",
+        "scope": "Phạm vi",
+        "limit": "Giới hạn",
+        "global": "Toàn cục",
+        "perFile": "Mỗi tệp xác thực",
+        "perProvider": "Mỗi nhà cung cấp AI",
+        "overrides": "Giới hạn riêng",
+        "overrideHint": "Các khóa của cùng một kết nối chia sẻ giới hạn. Thiết lập riêng thay thế mặc định tương ứng. Giới hạn toàn cục vẫn áp dụng.",
+        "addFile": "Chọn tệp xác thực",
+        "addProvider": "Chọn nhà cung cấp AI",
+        "reset": "Đặt lại",
+        "failed": "Không tải được tệp xác thực. Thu gọn rồi mở lại để thử lại."
+      },
       "search": {
         "placeholder": "Tìm cài đặt (nhãn hoặc key YAML)",
         "no_results": "Không có cài đặt phù hợp"
@@ -1380,6 +1395,7 @@
       "validation": {
         "validation_blocked": "Hãy sửa lỗi xác thực trước khi lưu",
         "port_range": "Nhập cổng hợp lệ từ 1 đến 65535",
+        "invalid_concurrency": "Nhập số nguyên từ 0 đến 1000000.",
         "non_negative_integer": "Nhập số nguyên không âm",
         "integer_range_1_3600": "Nhập số nguyên từ 1 đến 3600",
         "payload_invalid_number": "Nhập số hợp lệ",

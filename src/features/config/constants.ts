@@ -74,6 +74,7 @@ export const SECTION_VALIDATION_FIELDS: Record<VisualSectionId, readonly VisualC
     ],
     network: [
       'tlsHandshakeTimeoutSeconds',
+      'requestConcurrency',
       'requestRetry',
       'maxRetryCredentials',
       'maxRetryInterval',
@@ -175,6 +176,7 @@ export const FIELD_VALUE_KEYS: Record<string, readonly string[]> = {
   rmPanelRepo: ['rmPanelRepo'],
   // ── network ───────────────────────────────────────────────────────────────
   proxyUrl: ['proxyUrl'],
+  requestConcurrency: ['requestConcurrency'],
   requestRetry: ['requestRetry'],
   maxRetryCredentials: ['maxRetryCredentials'],
   maxRetryInterval: ['maxRetryInterval'],
