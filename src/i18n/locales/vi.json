@@ -2674,6 +2674,22 @@
     "move_down": "Chuyển quy tắc regex dòng {{row}} xuống"
   },
   "auth_usage": {
+    "cost": {
+      "title": "Chi phí ước tính (USD)",
+      "subtotal": "Tạm tính (USD)",
+      "input": "Đầu vào chưa lưu",
+      "cacheRead": "Đọc bộ nhớ đệm",
+      "cacheWrite": "Ghi bộ nhớ đệm",
+      "output": "Đầu ra gồm suy luận",
+      "coverage": "Đã tính {{priced}} bản ghi. Bỏ qua {{unknown}} bản ghi thiếu giá và {{incomplete}} bản ghi thiếu dữ liệu.",
+      "basis": "Tính từng yêu cầu theo giá API tiêu chuẩn kiểm tra ngày {{date}}. Không gồm công cụ, lưu trữ, giảm giá và chênh lệch hạng dịch vụ. Hạn mức đăng ký có thể khác.",
+      "interval": "Hiển thị khoảng giá nếu thiếu thời gian lưu đệm hoặc số token hình ảnh.",
+      "unknown": "Chưa có giá",
+      "incomplete": "Thiếu dữ liệu",
+      "partial": "Một phần",
+      "model": "Mô hình tính giá {{model}}",
+      "source": "Giá chính thức"
+    },
     "ambiguous_history": "Một số bản ghi cũ có cùng định danh và không thể tách riêng.",
     "title": "Thống kê sử dụng",
     "open": "Xem sử dụng của {{name}}",

@@ -2665,6 +2665,22 @@
     "move_down": "下移第 {{row}} 列正規規則"
   },
   "auth_usage": {
+    "cost": {
+      "title": "預估費用（USD）",
+      "subtotal": "已計價小計（USD）",
+      "input": "未快取輸入",
+      "cacheRead": "快取讀取",
+      "cacheWrite": "快取寫入",
+      "output": "輸出（含推理）",
+      "coverage": "已計價 {{priced}} 筆。另有 {{unknown}} 筆缺少單價，{{incomplete}} 筆用量資料不足，均未計入。",
+      "basis": "依官方標準 API 單價逐筆估算，價目表核對於 {{date}}。不含工具呼叫、儲存、折扣及服務層級差價。訂閱額度依供應商為準。",
+      "interval": "缺少快取寫入時長或圖片 Token 明細時顯示區間。",
+      "unknown": "缺少單價",
+      "incomplete": "用量資料不足",
+      "partial": "部分計價",
+      "model": "計價模型 {{model}}",
+      "source": "查看官方價格"
+    },
     "ambiguous_history": "這些憑證的部分歷史記錄使用同一識別碼，無法分開統計。",
     "title": "用量統計",
     "open": "查看 {{name}} 的用量統計",

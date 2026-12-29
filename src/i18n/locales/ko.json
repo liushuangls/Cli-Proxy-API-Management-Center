@@ -2674,6 +2674,22 @@
     "move_down": "{{row}}행 정규식 규칙 아래로 이동"
   },
   "auth_usage": {
+    "cost": {
+      "title": "예상 비용(USD)",
+      "subtotal": "계산된 소계(USD)",
+      "input": "일반 입력",
+      "cacheRead": "캐시 읽기",
+      "cacheWrite": "캐시 쓰기",
+      "output": "출력(추론 포함)",
+      "coverage": "{{priced}}건 계산 완료. 단가가 없는 {{unknown}}건과 사용량 정보가 부족한 {{incomplete}}건은 제외했습니다.",
+      "basis": "{{date}} 확인한 공식 표준 API 단가로 요청별 계산합니다. 도구, 저장, 할인 및 서비스 등급 차액은 제외됩니다. 구독 사용량은 다를 수 있습니다.",
+      "interval": "캐시 유지 시간이나 이미지 토큰 내역이 없으면 범위로 표시합니다.",
+      "unknown": "단가 없음",
+      "incomplete": "정보 부족",
+      "partial": "일부 계산",
+      "model": "요금 모델 {{model}}",
+      "source": "공식 요금"
+    },
     "ambiguous_history": "일부 이전 기록은 같은 식별자를 사용해 별도로 집계할 수 없습니다.",
     "title": "사용량 통계",
     "open": "{{name}} 사용량 보기",

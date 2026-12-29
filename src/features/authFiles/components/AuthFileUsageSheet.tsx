@@ -24,6 +24,7 @@ import {
 } from '@/services/api/usageHistory';
 import type { AuthFileItem } from '@/types';
 import { deriveAuthFileIdentity } from '../identity';
+import { UsageCostSummary, UsageCostCell } from './UsageCost';
 import styles from './AuthFileUsageSheet.module.scss';
 
 type Props = { file: AuthFileItem | null; onClose: () => void };
@@ -229,6 +230,8 @@ function UsageContent({ scope }: { scope: Scope }) {
         {number(tokens[column])}
       </TableCell>
     ));
+  const showCosts = !!data?.totals.estimatedCost;
+  const costHead = showCosts && <TableHead alignRight>{t('auth_usage.cost.title')}</TableHead>;
   const pageCount = data ? Math.max(1, Math.ceil(data.totalEvents / data.pageSize)) : 1;
   const changePage = (page: number) => {
     if (data) setQuery({ ...query, page, from: data.from, to: data.to });
@@ -309,6 +312,9 @@ function UsageContent({ scope }: { scope: Scope }) {
               <strong>{number(data.totals.tokens.total)}</strong>
             </div>
           </div>
+          {data.totalEvents > 0 && data.totals.estimatedCost && (
+            <UsageCostSummary cost={data.totals.estimatedCost} revision={data.pricingRevision} />
+          )}
           <p className={styles.meta}>
             {date(data.from)} — {date(data.to)}
           </p>
@@ -345,6 +351,7 @@ function UsageContent({ scope }: { scope: Scope }) {
                 <TableHeader>
                   <TableRow>
                     <TableHead>{t('auth_usage.model')}</TableHead>
+                    {costHead}
                     <TableHead alignRight>{t('auth_usage.requests')}</TableHead>
                     <TableHead alignRight>{t('auth_usage.success_failed')}</TableHead>
                     <TableHead alignRight>{t('auth_usage.success_rate')}</TableHead>
@@ -358,6 +365,11 @@ function UsageContent({ scope }: { scope: Scope }) {
                       <TableCell className={styles.model}>
                         {model.model || t('auth_usage.unknown_model')}
                       </TableCell>
+                      {showCosts && (
+                        <TableCell alignRight>
+                          <UsageCostCell cost={model.estimatedCost} />
+                        </TableCell>
+                      )}
                       <TableCell alignRight>{number(model.requests)}</TableCell>
                       <TableCell alignRight>
                         {number(model.success)} / {number(model.failed)}
@@ -386,6 +398,7 @@ function UsageContent({ scope }: { scope: Scope }) {
                   <TableRow>
                     <TableHead>{t('auth_usage.time')}</TableHead>
                     <TableHead>{t('auth_usage.model')}</TableHead>
+                    {costHead}
                     <TableHead>{t('auth_usage.status')}</TableHead>
                     <TableHead>{t('auth_usage.diagnosis.title')}</TableHead>
                     <TableHead alignRight>{t('auth_usage.latency')}</TableHead>
@@ -408,6 +421,11 @@ function UsageContent({ scope }: { scope: Scope }) {
                           <small>{t('auth_usage.returned', { model: event.responseModel })}</small>
                         )}
                       </TableCell>
+                      {showCosts && (
+                        <TableCell alignRight>
+                          <UsageCostCell cost={event.estimatedCost} />
+                        </TableCell>
+                      )}
                       <TableCell>
                         <span
                           className={

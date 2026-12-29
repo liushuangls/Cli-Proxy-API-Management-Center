@@ -2665,6 +2665,22 @@
     "move_down": "下移第 {{row}} 行正则规则"
   },
   "auth_usage": {
+    "cost": {
+      "title": "预估费用（USD）",
+      "subtotal": "已计价小计（USD）",
+      "input": "未缓存输入",
+      "cacheRead": "缓存读取",
+      "cacheWrite": "缓存写入",
+      "output": "输出（含推理）",
+      "coverage": "已计价 {{priced}} 条。另有 {{unknown}} 条未收录单价，{{incomplete}} 条用量不足，均未计入。",
+      "basis": "按官方标准 API 单价逐条估算，价格表核对于 {{date}}。不含工具调用、存储、折扣和服务档位差价，订阅额度消耗以渠道为准。",
+      "interval": "缺少缓存写入时长或图片 Token 拆分时显示区间。",
+      "unknown": "暂无单价",
+      "incomplete": "用量不足",
+      "partial": "部分计价",
+      "model": "计价模型 {{model}}",
+      "source": "查看官方价格"
+    },
     "ambiguous_history": "这些凭据的部分历史记录使用同一标识，无法单独统计。",
     "title": "用量统计",
     "open": "查看 {{name}} 的用量统计",

@@ -19,7 +19,21 @@ export type UsageTokens = {
   unclassified: number;
 };
 
+export type USDRange = { min: number; max: number };
+export type UsageCost = {
+  total: USDRange;
+  input: USDRange;
+  cacheRead: USDRange;
+  cacheWrite: USDRange;
+  output: USDRange;
+  priced: number;
+  unknown: number;
+  incomplete: number;
+  rateModel?: string;
+};
+
 export type UsageStats = {
+  estimatedCost?: UsageCost;
   requests: number;
   success: number;
   failed: number;
@@ -63,6 +77,7 @@ export type CacheDiagnosis = {
 };
 
 export type UsageEvent = {
+  estimatedCost?: UsageCost;
   cacheReadReport?: (typeof readReports)[number];
   cacheDiagnosis?: CacheDiagnosis;
   executionId: string;
@@ -81,6 +96,7 @@ export type UsageEvent = {
 };
 
 export type CredentialUsage = {
+  pricingRevision?: string;
   authIndex: string;
   from: string;
   to: string;
@@ -170,6 +186,39 @@ const tokens = (value: unknown): UsageTokens => {
   return result;
 };
 
+function usdRange(value: unknown): USDRange {
+  const { min, max } = record(value);
+  if (
+    typeof min !== 'number' ||
+    typeof max !== 'number' ||
+    !Number.isFinite(min) ||
+    !Number.isFinite(max) ||
+    min < 0 ||
+    max < min
+  )
+    return invalid();
+  return { min, max };
+}
+
+function cost(value: unknown, events: number): UsageCost | undefined {
+  // Older servers do not send estimates. Keep their original token tables usable.
+  if (value === undefined) return undefined;
+  const raw = record(value);
+  const result: UsageCost = {
+    priced: count(raw.priced),
+    unknown: count(raw.unknown),
+    incomplete: count(raw.incomplete),
+    total: usdRange(raw.total_usd),
+    input: usdRange(raw.input_usd),
+    output: usdRange(raw.output_usd),
+    cacheRead: usdRange(raw.cache_read_usd),
+    cacheWrite: usdRange(raw.cache_write_usd),
+    rateModel: raw.rate_model === undefined ? undefined : text(raw.rate_model),
+  };
+  if (result.priced + result.unknown + result.incomplete !== events) return invalid();
+  return result;
+}
+
 const stats = (value: unknown): UsageStats => {
   const raw = record(value);
   const result: UsageStats = {
@@ -183,6 +232,7 @@ const stats = (value: unknown): UsageStats => {
     missingCacheReads: count(raw.missing_cache_reads ?? 0),
     tokens: tokens(raw.tokens),
   };
+  result.estimatedCost = cost(raw.estimated_cost, result.requests + result.additionalEvents);
   if (result.requests !== result.success + result.failed) invalid();
   if (result.tokens.input === 0) {
     if (raw.cache_hit_rate !== null) invalid();
@@ -222,6 +272,7 @@ export function normalizeCredentialUsage(
   const events = (raw.events as unknown[]).map((value): UsageEvent => {
     const event = record(value);
     return {
+      estimatedCost: cost(event.estimated_cost, 1),
       executionId: text(event.execution_id),
       cacheDiagnosis: normalizeDiagnosis(event.cache_diagnosis),
       cacheReadReport: optionalEnum(event.cache_read_report, readReports),
@@ -247,6 +298,7 @@ export function normalizeCredentialUsage(
   )
     invalid();
   const result: CredentialUsage = {
+    pricingRevision: raw.pricing_revision === undefined ? undefined : text(raw.pricing_revision),
     authIndex: providerIds && raw.auth_index === undefined ? '' : text(raw.auth_index),
     from: timestamp(raw.from),
     to: timestamp(raw.to),

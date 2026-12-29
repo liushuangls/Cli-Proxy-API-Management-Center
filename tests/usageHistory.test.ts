@@ -4,6 +4,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { createInstance } from 'i18next';
 import { I18nextProvider } from 'react-i18next';
 import en from '@/i18n/locales/en.json';
+import { formatCost } from '@/features/authFiles/usageCostFormat';
+import { UsageCostSummary, UsageCostCell } from '@/features/authFiles/components/UsageCost';
 import { CacheNote } from '@/features/authFiles/components/AuthFileUsageSheet';
 import { readFileSync } from 'node:fs';
 import { apiClient } from '../src/services/api/client';
@@ -330,6 +332,91 @@ test('cache diagnostics distinguish prefix differences, drops, possible expiry a
   }
   expect(() => render({ cache_diagnosis: { ...compare, message: 0 } })).toThrow();
   expect(() => render({ cache_diagnosis: { ...compare, previous_at: 'invalid' } })).toThrow();
+});
+
+describe('standard token cost estimates', () => {
+  const zero = { min: 0, max: 0 };
+  const sample = {
+    total_usd: { min: 4.9504014, max: 4.9504014 },
+    input_usd: { min: 2.147112, max: 2.147112 },
+    cache_read_usd: { min: 0.4663494, max: 0.4663494 },
+    cache_write_usd: zero,
+    output_usd: { min: 2.33694, max: 2.33694 },
+    priced: 1,
+    unknown: 0,
+    incomplete: 0,
+    rate_model: 'gemini-4-carbon',
+  };
+  test('preserves full precision and accepts history from an older server', () => {
+    const old = fixture();
+    expect(normalizeCredentialUsage(old).totals.estimatedCost).toBeUndefined();
+    const partial = { ...sample, unknown: 1 };
+    const info = normalizeCredentialUsage({
+      ...old,
+      pricing_revision: '2026-12-29',
+      totals: { ...old.totals, estimated_cost: partial },
+      models: [{ ...old.models[0], estimated_cost: partial }],
+      events: [{ ...old.events[0], estimated_cost: sample }],
+    });
+    expect(info.pricingRevision).toBe('2026-12-29');
+    expect(info.totals.estimatedCost?.unknown).toBe(1);
+    expect(info.models[0].estimatedCost?.total.min).toBe(4.9504014);
+    expect(info.events[0].estimatedCost?.cacheRead.min).toBe(0.4663494);
+    expect(info.events[0].estimatedCost?.rateModel).toBe('gemini-4-carbon');
+  });
+  test('rejects negative, non-finite and inconsistent estimates', () => {
+    const old = fixture();
+    const normalize = (changes: object) =>
+      normalizeCredentialUsage({
+        ...old,
+        events: [{ ...old.events[0], estimated_cost: { ...sample, ...changes } }],
+      });
+    for (const bad of [
+      { min: -1, max: 1 },
+      { min: 1, max: 0 },
+      { min: 0, max: Infinity },
+      { min: '1', max: 1 },
+    ])
+      expect(() => normalize({ total_usd: bad })).toThrow();
+    expect(() => normalize({ priced: 2 })).toThrow();
+  });
+  test('renders USD ranges, sub-cent values, partial coverage and unpriced rows', async () => {
+    const i18n = createInstance();
+    await i18n.init({
+      lng: 'en',
+      resources: { en: { translation: en } },
+      interpolation: { escapeValue: false },
+    });
+    const old = fixture();
+    const info = normalizeCredentialUsage({
+      ...old,
+      totals: { ...old.totals, estimated_cost: { ...sample, incomplete: 1 } },
+      events: [{ ...old.events[0], estimated_cost: sample }],
+    });
+    const cost = info.totals.estimatedCost!;
+    const html = renderToStaticMarkup(
+      createElement(
+        I18nextProvider,
+        { i18n },
+        createElement(UsageCostSummary, { cost, revision: '2026-12-29' })
+      )
+    );
+    expect(html).toContain('$4.95');
+    expect(html).toContain('Priced subtotal');
+    expect(html).toContain('2026-12-29');
+    expect(html).toContain('1 with insufficient usage data');
+    const cell = renderToStaticMarkup(
+      createElement(
+        I18nextProvider,
+        { i18n },
+        createElement(UsageCostCell, { cost: { ...cost, priced: 0, unknown: 1 } })
+      )
+    );
+    expect(cell).toContain('No rate');
+    expect(cell).not.toContain('$0.00');
+    expect(formatCost({ min: 0.00000001, max: 0.00000001 }, 'en')).toBe('$0.00000001');
+    expect(formatCost({ min: 1.23, max: 3.45 }, 'en')).toBe('$1.23 – $3.45');
+  });
 });
 
 const origin = process.env.SYSTEM_TEST_ORIGIN;

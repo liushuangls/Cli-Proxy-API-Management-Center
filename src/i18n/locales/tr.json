@@ -2674,6 +2674,22 @@
     "move_down": "{{row}}. regex satırını aşağı taşı"
   },
   "auth_usage": {
+    "cost": {
+      "title": "Tahmini tutar (USD)",
+      "subtotal": "Ara toplam (USD)",
+      "input": "Önbelleksiz girdi",
+      "cacheRead": "Önbellek okuma",
+      "cacheWrite": "Önbellek yazma",
+      "output": "Akıl yürütme dahil çıktı",
+      "coverage": "{{priced}} kayıt hesaplandı. Fiyatı olmayan {{unknown}} kayıt ve eksik verili {{incomplete}} kayıt hariç tutuldu.",
+      "basis": "İstek başına standart API fiyatları {{date}} tarihinde kontrol edildi. Araçlar, depolama, indirimler ve hizmet sınıfı farkları hariçtir. Abonelik kullanımı farklı olabilir.",
+      "interval": "Önbellek süresi veya görsel token dağılımı bilinmiyorsa aralık gösterilir.",
+      "unknown": "Fiyat yok",
+      "incomplete": "Eksik veri",
+      "partial": "Kısmi",
+      "model": "Fiyat modeli {{model}}",
+      "source": "Resmî fiyatlar"
+    },
     "ambiguous_history": "Bazı eski kayıtlar aynı tanımlayıcıyı paylaştığından ayrı ayrı hesaplanamaz.",
     "title": "Kullanım istatistikleri",
     "open": "{{name}} kullanımını görüntüle",

@@ -2674,6 +2674,22 @@
     "move_down": "Move regex row {{row}} down"
   },
   "auth_usage": {
+    "cost": {
+      "title": "Estimated cost (USD)",
+      "subtotal": "Priced subtotal (USD)",
+      "input": "Uncached input",
+      "cacheRead": "Cache reads",
+      "cacheWrite": "Cache writes",
+      "output": "Output incl. reasoning",
+      "coverage": "Priced {{priced}} records. Excluded {{unknown}} without rates and {{incomplete}} with insufficient usage data.",
+      "basis": "Standard API token rates checked on {{date}}, applied per request. Excludes tools, storage, discounts and tier adjustments. Subscription usage may differ.",
+      "interval": "Ranges reflect missing cache durations or image token splits.",
+      "unknown": "No rate",
+      "incomplete": "Insufficient data",
+      "partial": "Partial",
+      "model": "Priced as {{model}}",
+      "source": "Official prices"
+    },
     "ambiguous_history": "Older records for these credentials share the same identity and cannot be separated.",
     "title": "Usage statistics",
     "open": "View usage for {{name}}",
